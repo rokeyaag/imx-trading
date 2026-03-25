@@ -1,0 +1,252 @@
+﻿{% extends "base.html" %}
+{% block title %}Seller Profile - IMX Trading{% endblock %}
+{% block content %}
+<style>
+.bc{font-size:12px;color:#999;margin-bottom:6px;}
+.bc a{color:#999;text-decoration:none;}.bc a:hover{color:#f85606;}
+.pg-title{font-size:20px;font-weight:800;color:#1a1a1a;margin-bottom:20px;}
+
+/* Top bar */
+.profile-topbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:14px 20px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,0.04);border:1px solid #f0f0f0;flex-wrap:wrap;gap:10px;}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.topbar-logo{width:48px;height:48px;border-radius:10px;overflow:hidden;border:1px solid #f0f0f0;display:flex;align-items:center;justify-content:center;background:#f5f5f5;}
+.topbar-logo img{width:100%;height:100%;object-fit:contain;}
+.topbar-name{font-size:15px;font-weight:800;color:#1a1a1a;}
+.topbar-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.topbar-link{font-size:13px;font-weight:700;color:#f85606;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:5px;}
+.topbar-link:hover{text-decoration:underline;}
+
+/* Tabs */
+.prof-tabs{display:flex;border-bottom:2px solid #f0f0f0;margin-bottom:24px;overflow-x:auto;}
+.prof-tab{padding:10px 20px;font-size:13px;font-weight:700;color:#777;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;}
+.prof-tab.active{color:#f85606;border-bottom-color:#f85606;}
+
+/* Section rows */
+.prof-section{background:#fff;border-radius:12px;border:1px solid #f0f0f0;padding:0;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,0.04);overflow:hidden;}
+.prof-row{display:flex;padding:24px 28px;border-bottom:1px solid #f5f5f5;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+.prof-row:last-child{border-bottom:none;}
+.prof-row-label{width:160px;flex-shrink:0;font-size:13px;font-weight:700;color:#1a1a1a;padding-top:4px;}
+.prof-row-label .required{color:#f85606;margin-right:2px;}
+.prof-row-content{flex:1;min-width:0;}
+.prof-row-hint{font-size:12px;color:#888;margin-bottom:10px;line-height:1.6;}
+.see-example{color:#1677ff;font-size:12px;font-weight:700;text-decoration:none;display:block;margin-top:4px;}
+.see-example:hover{text-decoration:underline;}
+
+/* Logo upload */
+.logo-upload-area{width:180px;height:120px;border:2px dashed #e0e0e0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;background:#fafafa;transition:border-color .2s;}
+.logo-upload-area:hover{border-color:#f85606;background:#fff5f0;}
+.logo-upload-area img{width:100%;height:100%;object-fit:contain;}
+.logo-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.logo-placeholder{text-align:center;color:#bbb;}
+.logo-placeholder i{font-size:28px;margin-bottom:6px;display:block;}
+.logo-placeholder span{font-size:11px;}
+
+/* Store name inputs */
+.name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.name-label{font-size:13px;font-weight:700;color:#555;width:80px;flex-shrink:0;}
+.name-input-wrap{position:relative;flex:1;}
+.name-input{width:100%;padding:8px 50px 8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:'Nunito',sans-serif;outline:none;max-width:320px;}
+.name-input:focus{border-color:#f85606;}
+.name-count{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:#bbb;}
+
+/* URL */
+.url-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.url-input{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:'Nunito',sans-serif;outline:none;min-width:260px;color:#aaa;background:#f9f9f9;}
+.btn-qr{padding:8px 16px;background:#fff;border:1.5px solid #1677ff;color:#1677ff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-qr:hover{background:#e8f4fd;}
+
+/* Banner */
+.banner-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.banner-status{font-size:13px;font-weight:700;color:#22c55e;}
+.btn-set-now{padding:8px 18px;background:#fff;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#555;font-family:'Nunito',sans-serif;}
+.btn-set-now:hover{border-color:#f85606;color:#f85606;}
+
+/* Save button */
+.btn-save{padding:8px 22px;background:#f85606;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:10px;}
+.btn-save:hover{background:#e04400;}
+.btn-save:disabled{background:#e0e0e0;cursor:not-allowed;}
+
+/* Alert */
+.alert-success{background:#d1fae5;color:#065f46;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:16px;}
+.alert-danger{background:#fee2e2;color:#dc2626;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:16px;}
+
+/* Responsive */
+@media(max-width:700px){
+  .prof-row{flex-direction:column;padding:16px;}
+  .prof-row-label{width:100%;}
+  .topbar-links{gap:10px;}
+  .url-input{min-width:200px;width:100%;}
+  .name-input{max-width:100%;}
+}
+</style>
+
+<div class="bc">
+  <a href="{{ url_for('dashboard.index') }}">Homepage</a> ›
+  <a href="{{ url_for('settings_bp.index') }}">Setting</a> ›
+  <b>Seller Profile</b>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="alert-{{ cat }}">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<!-- Top bar -->
+<div class="profile-topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" onerror="this.parentElement.innerHTML='🛒'">
+    </div>
+    <div class="topbar-name">{{ user.username|upper }} TRADING</div>
+  </div>
+  <div class="topbar-links">
+    <a href="#" class="topbar-link"><i class="fas fa-comment-alt"></i> Feedback</a>
+    <a href="#" class="topbar-link"><i class="fas fa-file"></i> My Pages</a>
+    <a href="#" class="topbar-link"><i class="fas fa-list"></i> My Store Categories</a>
+    <a href="#" class="topbar-link"><i class="fas fa-store"></i> {{ user.username|upper }} TRADING ▾</a>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="prof-tabs">
+  <div class="prof-tab active">Store profile</div>
+  <div class="prof-tab">Store decoration</div>
+  <div class="prof-tab">Store categories</div>
+</div>
+
+<!-- Store Logo -->
+<div class="prof-section">
+  <form method="POST" action="{{ url_for('settings_bp.profile') }}" enctype="multipart/form-data">
+    <input type="hidden" name="action" value="change_logo">
+    <div class="prof-row">
+      <div class="prof-row-label"><span class="required">*</span> Store Logo:</div>
+      <div class="prof-row-content">
+        <div class="prof-row-hint">
+          Recommended image resolution: 600 x 600 pixel, JPEG format, maximum size 1 MB.
+          The logo will be used in all scenarios with store exposure.
+        </div>
+        <a href="#" class="see-example">See Example</a>
+        <div style="margin-top:12px;">
+          <label class="logo-upload-area">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Store Logo"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="logo-placeholder" style="display:none;">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <span>Click to upload logo</span>
+            </div>
+            <input type="file" name="logo" accept="image/*" onchange="previewLogo(this)">
+          </label>
+        </div>
+        <button type="submit" class="btn-save" style="margin-top:12px;">Save</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Store Name -->
+  <form method="POST" action="{{ url_for('settings_bp.profile') }}">
+    <input type="hidden" name="action" value="change_storename">
+    <div class="prof-row">
+      <div class="prof-row-label"><span class="required">*</span> Store Name:</div>
+      <div class="prof-row-content">
+        <div class="prof-row-hint">
+          Please don't use any sensitive or forbidden words. Notice: if you change your store name,
+          your store link will be generated automatically based on your new store name,
+          the old store link will LOSE EFFECT IN ONE MONTH.
+        </div>
+        <a href="#" class="see-example">See Example</a>
+        <div style="margin-top:12px;">
+          <div class="name-row">
+            <span class="name-label">Bengali:</span>
+            <div class="name-input-wrap">
+              <input class="name-input" type="text" name="store_name_bn"
+                     value="{{ user.username|upper }} TRADING"
+                     maxlength="50"
+                     oninput="updateCount(this,'count-bn')">
+              <span class="name-count" id="count-bn">{{ (user.username|upper + ' TRADING')|length }}/50</span>
+            </div>
+          </div>
+          <div class="name-row">
+            <span class="name-label">English:</span>
+            <div class="name-input-wrap">
+              <input class="name-input" type="text" name="store_name_en"
+                     value="{{ user.username|upper }} TRADING"
+                     maxlength="50"
+                     oninput="updateCount(this,'count-en')">
+              <span class="name-count" id="count-en">{{ (user.username|upper + ' TRADING')|length }}/50</span>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn-save">Save</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Store URL -->
+  <div class="prof-row">
+    <div class="prof-row-label"><span class="required">*</span> Store URL:</div>
+    <div class="prof-row-content">
+      <div class="prof-row-hint">
+        Customers can browse through your Store URL, you can share your url or QR code to social media or other website.
+      </div>
+      <div class="url-wrap" style="margin-top:10px;">
+        <input class="url-input" type="text"
+               value="https://imxtrading.com/shop/{{ user.username }}" readonly>
+        <button class="btn-qr" onclick="copyURL()">
+          <i class="fas fa-qrcode"></i> Generate QR code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Details Page Banner -->
+  <div class="prof-row">
+    <div class="prof-row-label"><span class="required">*</span> Product Details Page Banner:</div>
+    <div class="prof-row-content">
+      <div class="banner-wrap">
+        <span class="banner-status"><i class="fas fa-check-circle"></i> In Use</span>
+        <button class="btn-set-now">Set Now</button>
+      </div>
+      <div class="prof-row-hint" style="margin-top:8px;">
+        The Product Details Page banner brings more traffic to your store and guide customers to browse more products in your store.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateCount(inp, countId){
+  document.getElementById(countId).textContent = inp.value.length + '/50';
+}
+
+function previewLogo(input){
+  if(input.files && input.files[0]){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = input.parentElement.querySelector('img');
+      var placeholder = input.parentElement.querySelector('.logo-placeholder');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      if(placeholder) placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function copyURL(){
+  var url = document.querySelector('.url-input').value;
+  navigator.clipboard.writeText(url).then(function(){
+    var btn = document.querySelector('.btn-qr');
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    btn.style.color = '#22c55e';
+    btn.style.borderColor = '#22c55e';
+    setTimeout(function(){
+      btn.innerHTML = orig;
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 1500);
+  });
+}
+</script>
+{% endblock %}

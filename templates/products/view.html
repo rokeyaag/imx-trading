@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:12px;color:#888;flex-wrap:wrap;}
+  .breadcrumb a{color:#888;text-decoration:none;}.breadcrumb a:hover{color:#f85606;}
+  .breadcrumb .cur{color:#333;font-weight:700;}.breadcrumb .sep{color:#ccc;}
+  .pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .pg-title{font-size:18px;font-weight:800;color:#1a1a1a;}
+  .btn-back{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:white;color:#555;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;}
+  .btn-back:hover{border-color:#f85606;color:#f85606;}
+  .btn-edit{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;}
+  .btn-edit:hover{background:#e04400;}
+  .view-layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start;}
+  .info-card{background:white;border-radius:12px;padding:22px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+  .info-card h3{font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #f0f0f0;}
+  .info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f9f9f9;font-size:13px;}
+  .info-row:last-child{border-bottom:none;}
+  .info-label{color:#888;font-weight:600;}
+  .info-value{color:#1a1a1a;font-weight:700;text-align:right;}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+  .badge-active{background:#d1fae5;color:#065f46;}
+  .badge-draft{background:#fef9c3;color:#854d0e;}
+  .price-big{font-size:24px;font-weight:900;color:#f85606;}
+  .desc-box{background:#fafafa;border-radius:8px;padding:14px;font-size:13px;color:#555;line-height:1.7;margin-top:8px;}
+  .no-desc{color:#bbb;font-style:italic;font-size:13px;}
+  @media(max-width:900px){.view-layout{grid-template-columns:1fr;}}
+  @media(max-width:600px){.pg-header{flex-direction:column;align-items:flex-start;}.btn-back,.btn-edit{width:100%;justify-content:center;}}
+</style>
+
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard.index') }}">Homepage</a>
+  <span class="sep">›</span>
+  <a href="{{ url_for('products.list_products') }}">Manage Products</a>
+  <span class="sep">›</span>
+  <span class="cur">{{ product.name }}</span>
+</div>
+
+<div class="pg-header">
+  <div class="pg-title">Product Details</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('products.list_products') }}" class="btn-back">← Back</a>
+    <a href="{{ url_for('products.edit_product', id=product.id) }}" class="btn-edit">✏ Edit Product</a>
+  </div>
+</div>
+
+<div class="view-layout">
+  <div>
+    <div class="info-card">
+      <h3>📦 Basic Information</h3>
+      <div class="info-row"><span class="info-label">Product Name</span><span class="info-value">{{ product.name }}</span></div>
+      <div class="info-row"><span class="info-label">Category</span><span class="info-value">{{ product.category or '—' }}</span></div>
+      <div class="info-row"><span class="info-label">SKU</span><span class="info-value">{{ product.sku or '—' }}</span></div>
+      <div class="info-row"><span class="info-label">Status</span>
+        <span class="info-value">
+          {% if product.status == 'active' %}<span class="badge badge-active">Active</span>
+          {% else %}<span class="badge badge-draft">Draft</span>{% endif %}
+        </span>
+      </div>
+      <div class="info-row"><span class="info-label">Created</span><span class="info-value">{{ product.created_at.strftime('%d %b %Y') }}</span></div>
+    </div>
+
+    <div class="info-card">
+      <h3>📝 Description</h3>
+      {% if product.description %}
+        <div class="desc-box">{{ product.description }}</div>
+      {% else %}
+        <p class="no-desc">No description added.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="info-card">
+      <h3>💰 Pricing & Stock</h3>
+      <div style="text-align:center;padding:14px 0;">
+        <div class="price-big">৳ {{ "%.2f"|format(product.price) }}</div>
+        <div style="font-size:12px;color:#888;margin-top:4px;">Selling Price</div>
+      </div>
+      <div class="info-row"><span class="info-label">Stock</span><span class="info-value">{{ product.stock }} units</span></div>
+      <div class="info-row"><span class="info-label">Weight</span><span class="info-value">{{ product.weight ~ ' kg' if product.weight else '—' }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

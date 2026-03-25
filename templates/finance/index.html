@@ -1,0 +1,675 @@
+﻿{% extends "base.html" %}
+{% block title %}Finance - My Income | IMX Trading{% endblock %}
+{% block content %}
+<style>
+  /* BREADCRUMB */
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;color:#888;flex-wrap:wrap;}
+  .breadcrumb a{color:#888;text-decoration:none;}.breadcrumb a:hover{color:#f85606;}
+  .breadcrumb .sep{color:#ccc;}.breadcrumb .cur{color:#333;font-weight:700;}
+
+  /* PAGE HEADER */
+  .pg-title{font-size:20px;font-weight:900;color:#1a1a1a;margin-bottom:16px;}
+
+  /* TABS */
+  .fin-tabs{display:flex;background:white;border-radius:12px 12px 0 0;border-bottom:2px solid #f0f0f0;padding:0 20px;overflow-x:auto;margin-bottom:0;}
+  .fin-tab{padding:14px 20px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.2s;}
+  .fin-tab:hover{color:#555;}
+  .fin-tab.active{color:#f85606;border-bottom-color:#f85606;}
+  .fin-panel{display:none;}.fin-panel.active{display:block;}
+
+  /* NOTICE BANNER */
+  .notice-banner{background:#e8f4fd;border:1px solid #bee3f8;border-radius:10px;padding:12px 16px;font-size:12px;color:#2b6cb0;display:flex;align-items:flex-start;gap:8px;margin-bottom:16px;line-height:1.5;}
+  .notice-banner .ni{flex-shrink:0;font-size:15px;}
+  .notice-banner a{color:#f85606;font-weight:700;text-decoration:none;}
+  .notice-banner a:hover{text-decoration:underline;}
+
+  /* OVERVIEW CARDS */
+  .overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .overview-card{background:white;border-radius:12px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+  .overview-card-title{font-size:13px;font-weight:800;color:#1a1a1a;margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+  .overview-amount{font-size:26px;font-weight:900;color:#2563eb;margin-bottom:14px;}
+  .overview-rows{display:flex;flex-direction:column;gap:8px;}
+  .overview-row{display:flex;align-items:center;justify-content:space-between;font-size:13px;}
+  .overview-row-label{color:#555;display:flex;align-items:center;gap:5px;}
+  .overview-row-val{color:#2563eb;font-weight:700;}
+  .info-ico{font-size:11px;color:#aaa;cursor:help;}
+
+  /* CHART CARD */
+  .chart-card{background:white;border-radius:12px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.06);position:relative;}
+  .chart-title{font-size:13px;font-weight:800;color:#1a1a1a;margin-bottom:16px;display:flex;align-items:center;gap:6px;}
+  .chart-wrap{width:100%;height:160px;position:relative;}
+  canvas#incomeChart{width:100%!important;}
+
+  /* FILTER ROW */
+  .filter-card{background:white;border-radius:0 0 12px 12px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+  .filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;}
+  .filter-group{display:flex;flex-direction:column;gap:4px;}
+  .filter-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.3px;}
+  .filter-input{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;background:white;}
+  .filter-input:focus{border-color:#f85606;}
+  .filter-select{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;background:white;cursor:pointer;min-width:160px;}
+  .filter-select:focus{border-color:#f85606;}
+  .date-range{display:flex;align-items:center;gap:6px;}
+  .date-range input{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;width:130px;}
+  .date-range input:focus{border-color:#f85606;}
+  .btn-reset{padding:8px 18px;background:white;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;color:#555;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-reset:hover{border-color:#f85606;color:#f85606;}
+  .btn-search{padding:8px 18px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-search:hover{background:#e04400;}
+
+  /* SUBTABS */
+  .sub-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid #f0f0f0;background:white;padding:0 20px;}
+  .sub-tab{padding:12px 18px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;white-space:nowrap;}
+  .sub-tab:hover{color:#555;}
+  .sub-tab.active{color:#f85606;border-bottom-color:#f85606;}
+
+  /* TABLE */
+  .table-card{background:white;border-radius:0 0 12px 12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);overflow:hidden;}
+  .table-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap;gap:8px;}
+  .table-total{font-size:13px;font-weight:700;color:#333;}
+  .table-total span{color:#f85606;}
+  .btn-download{padding:8px 16px;background:white;border:1.5px solid #f85606;color:#f85606;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Nunito',sans-serif;}
+  .btn-download:hover{background:#fff5f0;}
+
+  .fin-table{width:100%;border-collapse:collapse;}
+  .fin-table thead th{padding:11px 14px;background:#f9f9f9;font-size:12px;font-weight:800;color:#555;text-align:left;border-bottom:1px solid #f0f0f0;white-space:nowrap;}
+  .fin-table tbody tr{border-bottom:1px solid #f5f5f5;transition:background 0.1s;}
+  .fin-table tbody tr:hover{background:#fafafa;}
+  .fin-table tbody td{padding:13px 14px;font-size:13px;color:#333;vertical-align:top;}
+
+  /* ORDER DETAIL CELL */
+  .order-detail{display:flex;align-items:flex-start;gap:10px;}
+  .order-img{width:44px;height:44px;border-radius:6px;object-fit:cover;border:1px solid #eee;background:#f0f0f0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .order-name{font-size:13px;font-weight:700;color:#333;margin-bottom:3px;max-width:280px;}
+  .order-meta{font-size:11px;color:#aaa;display:flex;flex-direction:column;gap:2px;}
+  .order-meta span{display:flex;align-items:center;gap:4px;}
+  .copy-ico{color:#aaa;cursor:pointer;font-size:10px;}
+  .copy-ico:hover{color:#f85606;}
+
+  .status-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .status-delivered{background:#dcfce7;color:#16a34a;}
+  .status-pending{background:#fef9c3;color:#ca8a04;}
+  .status-cancelled{background:#fee2e2;color:#dc2626;}
+  .status-shipped{background:#dbeafe;color:#2563eb;}
+
+  .amount-cell{font-size:14px;font-weight:800;color:#333;}
+  .show-fee{color:#f85606;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:3px;margin-top:4px;background:none;border:none;font-family:'Nunito',sans-serif;}
+  .show-fee:hover{text-decoration:underline;}
+
+  .release-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .release-ready{background:#fff7ed;color:#f85606;}
+  .release-pending{background:#f3f4f6;color:#6b7280;}
+
+  .action-links{display:flex;flex-direction:column;gap:4px;}
+  .action-links a{color:#2563eb;font-size:12px;font-weight:700;text-decoration:none;}
+  .action-links a:hover{text-decoration:underline;color:#f85606;}
+
+  /* FEE DETAIL POPUP */
+  .fee-detail{display:none;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;margin-top:6px;font-size:12px;}
+  .fee-detail.open{display:block;}
+  .fee-row{display:flex;justify-content:space-between;padding:3px 0;color:#555;}
+  .fee-row.total{font-weight:800;color:#333;border-top:1px solid #e5e7eb;margin-top:4px;padding-top:6px;}
+
+  /* PAGINATION */
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:white;border-top:1px solid #f0f0f0;flex-wrap:wrap;gap:8px;}
+  .page-info{font-size:12px;color:#888;display:flex;align-items:center;gap:8px;}
+  .page-size-select{padding:5px 10px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:12px;outline:none;font-family:'Nunito',sans-serif;}
+  .page-btns{display:flex;align-items:center;gap:4px;}
+  .page-btn{padding:6px 11px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;background:white;color:#555;font-family:'Nunito',sans-serif;}
+  .page-btn:hover{border-color:#f85606;color:#f85606;}
+  .page-btn.active{background:#f85606;color:white;border-color:#f85606;}
+  .page-btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .page-goto{display:flex;align-items:center;gap:6px;font-size:12px;color:#888;}
+  .page-goto input{width:48px;padding:5px 8px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:12px;text-align:center;outline:none;font-family:'Nunito',sans-serif;}
+
+  /* STATEMENT FILTER */
+  .stmt-filter-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;}
+  .stmt-filter-item{display:flex;flex-direction:column;gap:4px;min-width:180px;flex:1;}
+  .stmt-filter-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.3px;}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:900px){
+    .overview-grid{grid-template-columns:1fr;}
+    .filter-row{flex-direction:column;align-items:stretch;}
+    .filter-group{width:100%;}
+    .date-range{flex-direction:column;align-items:stretch;}
+    .date-range input{width:100%;box-sizing:border-box;}
+    .filter-input,.filter-select{width:100%;box-sizing:border-box;}
+    .btn-reset,.btn-search{width:100%;text-align:center;}
+    .table-topbar{flex-direction:column;align-items:flex-start;}
+    .btn-download{width:100%;justify-content:center;}
+    .stmt-filter-row{flex-direction:column;}
+    .stmt-filter-item{width:100%;}
+  }
+  @media(max-width:700px){
+    /* TABS scroll */
+    .fin-tabs,.sub-tabs{padding:0 10px;}
+    .fin-tab,.sub-tab{padding:10px 12px;font-size:12px;}
+
+    /* OVERVIEW CARDS */
+    .overview-amount{font-size:20px;}
+    .overview-card{padding:14px 16px;}
+    .overview-row{flex-direction:column;gap:2px;padding:6px 0;border-bottom:1px solid #f5f5f5;}
+    .overview-row-label{font-size:12px;}
+    .overview-row-val{font-size:13px;font-weight:900;}
+
+    /* FILTER */
+    .filter-card{padding:12px;}
+    .pg-title{font-size:17px;}
+
+    /* TABLE → CARD layout */
+    .fin-table{display:block;}
+    .fin-table thead{display:none;}
+    .fin-table tbody{display:block;}
+    .fin-table tbody tr{
+      display:block;
+      background:white;
+      border:1px solid #f0f0f0;
+      border-radius:12px;
+      margin-bottom:12px;
+      padding:14px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.05);
+    }
+    .fin-table tbody td{
+      display:flex;
+      flex-direction:column;
+      padding:6px 0;
+      border:none;
+      font-size:13px;
+      border-bottom:1px solid #f9f9f9;
+    }
+    .fin-table tbody td:last-child{border-bottom:none;}
+    .fin-table tbody td::before{
+      content:attr(data-label);
+      font-weight:800;
+      color:#aaa;
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+      margin-bottom:3px;
+    }
+    /* Order detail cell */
+    .order-detail{flex-direction:row;align-items:flex-start;gap:10px;}
+    .order-img{width:38px;height:38px;font-size:16px;}
+    .order-name{font-size:13px;max-width:100%;}
+    .order-meta{font-size:11px;}
+
+    /* Amount cell */
+    .amount-cell{font-size:14px;}
+    .show-fee{font-size:12px;}
+
+    /* Status badges */
+    .status-badge,.release-badge{font-size:11px;padding:3px 8px;}
+
+    /* Action links */
+    .action-links{flex-direction:row;gap:10px;flex-wrap:wrap;}
+    .action-links a{font-size:12px;}
+
+    /* Pagination */
+    .pagination{flex-direction:column;align-items:flex-start;gap:10px;padding:12px;}
+    .page-btns{flex-wrap:wrap;}
+    .page-btn{padding:5px 9px;font-size:12px;}
+    .page-goto{font-size:12px;}
+    .page-info{font-size:12px;flex-wrap:wrap;}
+
+    /* Notice */
+    .notice-banner{font-size:11px;padding:10px 12px;}
+
+    /* Chart */
+    .chart-card{padding:14px 16px;}
+    .chart-wrap{height:130px;}
+  }
+
+  @media(max-width:400px){
+    .fin-tab{padding:8px 8px;font-size:11px;}
+    .overview-amount{font-size:18px;}
+    .action-links{flex-direction:column;}
+  }
+</style>
+
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard.index') }}">Home</a>
+  <span class="sep">›</span>
+  <span class="cur">My Income</span>
+</div>
+
+<div class="pg-title">My Income</div>
+
+<!-- MAIN TABS -->
+<div class="fin-tabs">
+  <div class="fin-tab active" onclick="switchFinTab(this,'overview')">Income Overview</div>
+  <div class="fin-tab" onclick="switchFinTab(this,'statement')">Income Statement</div>
+  <div class="fin-tab" onclick="switchFinTab(this,'details')">Income Details</div>
+</div>
+
+<!-- ===== OVERVIEW TAB ===== -->
+<div class="fin-panel active" id="tab-overview">
+
+  <!-- NOTICE -->
+  <div class="notice-banner" style="margin-top:14px;">
+    <span class="ni">ℹ️</span>
+    <span>Dear Seller, please note that there may be a system delay affecting the automated updates of your seller statement. If you notice that your statement is not up to date, kindly reach out to our Partner Support Team for assistance. <a href="#">Contact PSC</a></span>
+  </div>
+
+  <!-- OVERVIEW CARDS -->
+  <div class="overview-grid">
+    <!-- TO RELEASE -->
+    <div class="overview-card">
+      <div class="overview-card-title">To Release <span class="info-ico" title="Amount pending release">ⓘ</span></div>
+      <div class="overview-amount">BDT {{ "%.2f"|format(to_release|default(25570.73)) }}</div>
+      <div class="overview-rows">
+        <div class="overview-row">
+          <span class="overview-row-label">Pending Return Window Close <span class="info-ico">ⓘ</span></span>
+          <span class="overview-row-val">BDT {{ "%.2f"|format(pending_return|default(0.00)) }}</span>
+        </div>
+        <div class="overview-row">
+          <span class="overview-row-label">To be released on {{ release_date|default('16 Mar 2026') }} <span class="info-ico">ⓘ</span></span>
+          <span class="overview-row-val">BDT {{ "%.2f"|format(to_release|default(25570.73)) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELEASED CHART -->
+    <div class="chart-card">
+      <div class="chart-title">Released <span class="info-ico" title="Released amount over time">ⓘ</span></div>
+      <div class="chart-wrap">
+        <canvas id="incomeChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB TABS: To Release / Released -->
+  <div class="sub-tabs">
+    <div class="sub-tab active" id="subtab-torelease" onclick="switchSubTab('torelease')">To Release</div>
+    <div class="sub-tab" id="subtab-released" onclick="switchSubTab('released')">Released</div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-card">
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="filter-label">Order Creation Date</span>
+        <div class="date-range">
+          <input type="date" id="dateFrom" placeholder="Start Date">
+          <span style="color:#aaa;font-size:12px;">—</span>
+          <input type="date" id="dateTo" placeholder="End Date">
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Release Status</span>
+        <select class="filter-select">
+          <option value="">Please Select</option>
+          <option>Ready to Release</option>
+          <option>Pending</option>
+          <option>Released</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Order No / Order ID</span>
+        <input type="text" class="filter-input" placeholder="🔍  Search order..." style="min-width:200px;">
+      </div>
+      <button class="btn-reset" onclick="resetFilters()">Reset</button>
+      <button class="btn-search">🔍 Search</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="table-topbar">
+      <div class="table-total">Total: <span id="totalCount">{{ orders|length if orders else 75 }}</span> orders</div>
+      <button class="btn-download">⬇ Download ▾</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="fin-table">
+        <thead>
+          <tr>
+            <th>Order Details</th>
+            <th>Order Creation Date</th>
+            <th>Order Status</th>
+            <th>Est Release Amount ⓘ</th>
+            <th>Release Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="finTableBody">
+          {% if orders %}
+            {% for order in orders %}
+            <tr>
+              <td data-label="Order Details">
+                <div class="order-detail">
+                  <div class="order-img">📦</div>
+                  <div>
+                    <div class="order-name">{{ order.product_name }}</div>
+                    <div class="order-meta">
+                      <span>Order No: {{ order.order_number }} <span class="copy-ico" onclick="copyText('{{ order.order_number }}')">📋</span></span>
+                      <span>Order Line ID: {{ order.order_line_id }} <span class="copy-ico">📋</span></span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Date">{{ order.created_at.strftime('%d %b %Y %H:%M') if order.created_at else '—' }}</td>
+              <td data-label="Status">
+                <span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span>
+              </td>
+              <td data-label="Amount">
+                <div class="amount-cell">BDT {{ "%.2f"|format(order.amount|default(0)) }}</div>
+                <button class="show-fee" onclick="toggleFee(this)">Show Fee Details ▾</button>
+                <div class="fee-detail">
+                  <div class="fee-row"><span>Product Price</span><span>BDT {{ "%.2f"|format(order.amount|default(0)) }}</span></div>
+                  <div class="fee-row"><span>Commission Fee (10%)</span><span>- BDT {{ "%.2f"|format(order.amount|default(0)*0.10) }}</span></div>
+                  <div class="fee-row"><span>Payment Fee (2%)</span><span>- BDT {{ "%.2f"|format(order.amount|default(0)*0.02) }}</span></div>
+                  <div class="fee-row total"><span>Net Amount</span><span>BDT {{ "%.2f"|format(order.amount|default(0)*0.88) }}</span></div>
+                </div>
+              </td>
+              <td data-label="Release">
+                <span class="release-badge release-ready">Ready to Release</span>
+              </td>
+              <td data-label="Action">
+                <div class="action-links">
+                  <a href="#">View Order Details</a>
+                  <a href="#">View Statement Details</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <!-- DEMO DATA -->
+            {% set demo_orders = [
+              ('HTC AT-522 Men\'s Hair & Beard Trimmer', '684788815021939', '684788815121939', '09 Mar 2026 22:59', 'Delivered', 345.35),
+              ('Vintage T9 Professional Cordless Trimmer', '684721221526367', '684721221626367', '08 Mar 2026 10:14', 'Delivered', 243.94),
+              ('LCD Display Vintage T9 Cordless', '685548946866488', '685548946966488', '08 Mar 2026 04:01', 'Delivered', 828.26),
+              ('The VGR 937 Beard Trimmer Advanced', '685544145304127', '685544145404127', '07 Mar 2026 23:56', 'Delivered', 960.67),
+              ('Men\'s Kemei KM 1113 Professional Trimmer', '684700811037018', '684700811137018', '07 Mar 2026 19:41', 'Delivered', 919.07),
+              ('HTC AT-522 Men\'s Hair & Beard Trimmer', '685514952425758', '685514952525758', '07 Mar 2026 10:49', 'Delivered', 345.35),
+              ('Vintage T9 Professional Cordless Kit', '684681421282598', '684681421382598', '07 Mar 2026 09:25', 'Delivered', 243.94),
+              ('Vintage T9 Professional Cordless Plus', '684681421282598', '684681421482598', '07 Mar 2026 09:25', 'Delivered', 243.94),
+              ('Vintage T9 Professional Cordless Pro', '684681421282598', '684681421582598', '07 Mar 2026 09:25', 'Delivered', 243.94),
+              ('Vintage T9 Professional Cordless Max', '684681421282598', '684681421682598', '07 Mar 2026 09:25', 'Delivered', 243.94),
+            ] %}
+            {% for name, ono, olid, date, status, amt in demo_orders %}
+            <tr>
+              <td data-label="Order Details">
+                <div class="order-detail">
+                  <div class="order-img">✂️</div>
+                  <div>
+                    <div class="order-name">{{ name }}</div>
+                    <div class="order-meta">
+                      <span>Order Number: {{ ono }} <span class="copy-ico" onclick="copyText('{{ ono }}')">📋</span></span>
+                      <span>Order Line ID: {{ olid }} <span class="copy-ico">📋</span></span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Date">{{ date }}</td>
+              <td data-label="Status"><span class="status-badge status-delivered">{{ status }}</span></td>
+              <td data-label="Est Release Amount">
+                <div>
+                  <div style="font-size:11px;color:#888;margin-bottom:2px;">Amount</div>
+                  <div class="amount-cell">BDT {{ "%.2f"|format(amt) }}</div>
+                </div>
+                <button class="show-fee" onclick="toggleFee(this)">Show Fee Details ▾</button>
+                <div class="fee-detail">
+                  <div class="fee-row"><span>Product Price</span><span>BDT {{ "%.2f"|format(amt) }}</span></div>
+                  <div class="fee-row"><span>Commission (10%)</span><span>- BDT {{ "%.2f"|format(amt*0.10) }}</span></div>
+                  <div class="fee-row"><span>Payment Fee (2%)</span><span>- BDT {{ "%.2f"|format(amt*0.02) }}</span></div>
+                  <div class="fee-row total"><span>Net Amount</span><span>BDT {{ "%.2f"|format(amt*0.88) }}</span></div>
+                </div>
+              </td>
+              <td data-label="Release Status"><span class="release-badge release-ready">Ready to Release</span></td>
+              <td data-label="Action">
+                <div class="action-links">
+                  <a href="#">View Order Details</a>
+                  <a href="#">View Statement Details</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+      <div class="page-info">
+        Total <strong>75</strong> &nbsp;|&nbsp; Items per page:
+        <select class="page-size-select" onchange="changePageSize(this.value)">
+          <option>10</option><option>20</option><option>50</option>
+        </select>
+      </div>
+      <div class="page-btns">
+        <button class="page-btn" disabled>‹ Previous</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn" onclick="goPage(2)">2</button>
+        <button class="page-btn" onclick="goPage(3)">3</button>
+        <button class="page-btn" onclick="goPage(4)">4</button>
+        <span style="font-size:13px;color:#aaa;">...</span>
+        <button class="page-btn" onclick="goPage(8)">8</button>
+        <button class="page-btn" onclick="goPage(2)">Next ›</button>
+      </div>
+      <div class="page-goto">
+        <span>Go to</span>
+        <input type="number" min="1" max="8" id="gotoInp">
+        <span>Page</span>
+        <button class="page-btn" onclick="goPage(document.getElementById('gotoInp').value)">View</button>
+        <span style="color:#aaa;">1/8</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STATEMENT TAB ===== -->
+<div class="fin-panel" id="tab-statement">
+
+  <!-- NOTICE -->
+  <div class="notice-banner" style="margin-top:14px;">
+    <span class="ni">ℹ️</span>
+    <span>Dear Seller, please note that there may be a system delay affecting the automated updates of your seller statement. If you notice that your statement is not up to date, kindly reach out to our Partner Support Team for assistance. <a href="#">Contact PSC</a></span>
+  </div>
+
+  <!-- VIEW STATEMENTS CARD -->
+  <div style="background:white;border-radius:12px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;">
+    <div style="font-size:15px;font-weight:900;color:#1a1a1a;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+      View Statements <span class="info-ico">ⓘ</span>
+    </div>
+
+    <!-- FILTER ROW -->
+    <div class="stmt-filter-row">
+      <div class="stmt-filter-item">
+        <span class="stmt-filter-label">Release Status</span>
+        <select class="filter-select" id="stmtStatusFilter">
+          <option value="">Please Select</option>
+          <option>Ready to Release</option>
+          <option>Released</option>
+          <option>Processing</option>
+        </select>
+      </div>
+      <div class="stmt-filter-item">
+        <span class="stmt-filter-label">Statement Number</span>
+        <div style="position:relative;">
+          <input type="text" class="filter-input" id="stmtNumFilter" placeholder="Search statement..." style="padding-right:36px;">
+          <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#aaa;">🔍</span>
+        </div>
+      </div>
+      <button class="btn-reset" onclick="resetStmtFilter()">Reset</button>
+    </div>
+
+    <!-- STATEMENT TABLE -->
+    <div style="overflow-x:auto;margin-top:16px;">
+      <table class="fin-table" id="stmtTable">
+        <thead>
+          <tr>
+            <th>Statement Number</th>
+            <th>Statement Period</th>
+            <th>Released Amount</th>
+            <th>Release Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set statements = [
+            ('BDAW9O0F46-2026-011','09 Mar 2026 - 15 Mar 2026', 7692.36, 'Ready to Release'),
+            ('BDAW9O0F46-2026-010','02 Mar 2026 - 08 Mar 2026', 5845.46, 'Ready to Release'),
+            ('BDAW9O0F46-2026-009','23 Feb 2026 - 01 Mar 2026',12043.26, 'Ready to Release'),
+            ('BDAW9O0F46-2026-008','16 Feb 2026 - 22 Feb 2026',10806.47, 'Released'),
+            ('BDAW9O0F46-2026-007','09 Feb 2026 - 15 Feb 2026', 8959.14, 'Released'),
+            ('BDAW9O0F46-2026-006','02 Feb 2026 - 08 Feb 2026', 9410.51, 'Released'),
+            ('BDAW9O0F46-2026-005','26 Jan 2026 - 01 Feb 2026', 8454.50, 'Released'),
+            ('BDAW9O0F46-2026-004','19 Jan 2026 - 25 Jan 2026',12982.08, 'Released'),
+            ('BDAW9O0F46-2026-003','12 Jan 2026 - 18 Jan 2026',16407.12, 'Released'),
+            ('BDAW9O0F46-2026-002','05 Jan 2026 - 11 Jan 2026',  708.09, 'Released'),
+          ] %}
+          {% for num, period, amt, status in statements %}
+          <tr>
+            <td data-label="Statement Number">
+              <span style="font-weight:700;color:#333;">{{ num }}</span>
+            </td>
+            <td data-label="Statement Period">{{ period }}</td>
+            <td data-label="Released Amount">
+              <span style="font-weight:700;color:#333;">BDT {{ "%.2f"|format(amt) }}</span>
+            </td>
+            <td data-label="Release Status">
+              {% if status == 'Ready to Release' %}
+                <span class="release-badge release-ready">{{ status }}</span>
+              {% else %}
+                <span class="release-badge" style="background:#dcfce7;color:#16a34a;">{{ status }}</span>
+              {% endif %}
+            </td>
+            <td data-label="Action">
+              <div class="action-links">
+                <a href="#">View Statement Details</a>
+                <a href="#">Print Invoice</a>
+                <a href="#" style="display:flex;align-items:center;gap:3px;">Download ▾</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination" style="border-top:1px solid #f0f0f0;margin-top:8px;">
+      <div class="page-info">
+        Items per page:
+        <select class="page-size-select">
+          <option>10</option><option>20</option><option>50</option>
+        </select>
+      </div>
+      <div class="page-btns">
+        <button class="page-btn" disabled>‹ Previous</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">4</button>
+        <button class="page-btn">Next ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DETAILS TAB ===== -->
+<div class="fin-panel" id="tab-details">
+  <div style="background:white;border-radius:0 0 12px 12px;padding:40px;text-align:center;color:#aaa;font-size:14px;margin-top:14px;">
+    📊 Income Details — Coming Soon
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// CHART
+var ctx = document.getElementById('incomeChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: ['12 Jan','19 Jan','26 Jan','02 Feb','09 Feb','16 Feb','23 Feb'],
+    datasets: [{
+      data: [800, 15800, 11500, 9200, 9500, 9300, 10200],
+      borderColor: '#2563eb',
+      backgroundColor: 'rgba(37,99,235,0.08)',
+      borderWidth: 2,
+      pointBackgroundColor: '#2563eb',
+      pointRadius: 4,
+      tension: 0.3,
+      fill: true
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {legend:{display:false}, tooltip:{callbacks:{label:function(c){return 'BDT '+c.raw.toLocaleString();}}}},
+    scales: {
+      x: {grid:{display:false}, ticks:{font:{size:10}, color:'#aaa'}},
+      y: {grid:{color:'#f5f5f5'}, ticks:{font:{size:10}, color:'#aaa', callback:function(v){return v>=1000?(v/1000).toFixed(0)+'k':v;}}}
+    }
+  }
+});
+
+// TABS
+function switchFinTab(el, id){
+  document.querySelectorAll('.fin-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.fin-panel').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+function switchSubTab(id){
+  document.querySelectorAll('.sub-tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('subtab-'+id).classList.add('active');
+}
+
+// FEE DETAIL TOGGLE
+function toggleFee(btn){
+  var fd=btn.nextElementSibling;
+  fd.classList.toggle('open');
+  btn.textContent=fd.classList.contains('open')?'Hide Fee Details ▴':'Show Fee Details ▾';
+}
+
+// COPY
+function copyText(txt){
+  navigator.clipboard.writeText(txt).then(function(){
+    var t=document.createElement('div');
+    t.textContent='Copied!';
+    t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:8px 18px;border-radius:8px;font-size:13px;z-index:9999;';
+    document.body.appendChild(t);
+    setTimeout(function(){t.remove();},1500);
+  });
+}
+
+// RESET FILTERS
+function resetFilters(){
+  document.getElementById('dateFrom').value='';
+  document.getElementById('dateTo').value='';
+  document.querySelectorAll('.filter-select').forEach(function(s){s.value='';});
+  document.querySelectorAll('.filter-input').forEach(function(i){i.value='';});
+}
+
+function resetStmtFilter(){
+  document.getElementById('stmtStatusFilter').value='';
+  document.getElementById('stmtNumFilter').value='';
+  document.querySelectorAll('#stmtTable tbody tr').forEach(function(r){r.style.display='';});
+}
+
+// Statement live filter
+document.addEventListener('DOMContentLoaded', function(){
+  var numInp = document.getElementById('stmtNumFilter');
+  var statusSel = document.getElementById('stmtStatusFilter');
+  function filterStmt(){
+    var q = numInp ? numInp.value.toLowerCase() : '';
+    var s = statusSel ? statusSel.value.toLowerCase() : '';
+    document.querySelectorAll('#stmtTable tbody tr').forEach(function(row){
+      var num = row.cells[0] ? row.cells[0].textContent.toLowerCase() : '';
+      var status = row.cells[3] ? row.cells[3].textContent.toLowerCase() : '';
+      var show = (!q || num.includes(q)) && (!s || status.includes(s));
+      row.style.display = show ? '' : 'none';
+    });
+  }
+  if(numInp) numInp.addEventListener('input', filterStmt);
+  if(statusSel) statusSel.addEventListener('change', filterStmt);
+});
+
+function goPage(p){console.log('Go to page',p);}
+function changePageSize(v){console.log('Page size',v);}
+</script>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Income Overview - IMX Trading{% endblock %}
+{% block page_title %}{% endblock %}
+{% block content %}
+<style>
+.fi-wrap{max-width:1200px;margin:0 auto;}
+.fi-breadcrumb{font-size:13px;color:#9CA3AF;margin-bottom:6px;}
+.fi-breadcrumb a{color:#9CA3AF;text-decoration:none;}
+.fi-title{font-size:22px;font-weight:800;color:#1F2937;margin-bottom:14px;}
+.fi-tabs{display:flex;border-bottom:2px solid #F0F0F0;background:#fff;border-radius:10px 10px 0 0;overflow-x:auto;}
+.fi-tab{padding:14px 24px;font-size:14px;font-weight:600;color:#6B7280;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;transition:all 0.2s;}
+.fi-tab:hover{color:#F05322;}
+.fi-tab.active{color:#F05322;border-bottom-color:#F05322;font-weight:700;}
+.fi-box{background:#fff;border:1px solid #F0F0F0;border-top:none;border-radius:0 0 10px 10px;}
+.ov-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#F0F0F0;margin:0;}
+.ov-card{background:#fff;padding:24px 28px;}
+.ov-card-label{font-size:13px;font-weight:600;color:#374151;display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.ov-card-label i{color:#9CA3AF;font-size:12px;}
+.ov-card-val{font-size:22px;font-weight:800;color:#2563EB;}
+.ov-card-sub{font-size:12px;color:#9CA3AF;margin-top:4px;}
+.ov-release{background:#FEF3EC;border:1px solid #FED7AA;border-radius:8px;margin:20px 20px 0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ov-release-left{display:flex;align-items:center;gap:12px;}
+.ov-release-icon{width:40px;height:40px;background:#F05322;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;}
+.ov-release-title{font-size:14px;font-weight:800;color:#1F2937;}
+.ov-release-sub{font-size:12px;color:#6B7280;margin-top:2px;}
+.ov-release-val{font-size:20px;font-weight:800;color:#F05322;}
+.ov-chart{margin:20px 20px 0;border:1px solid #F0F0F0;border-radius:8px;overflow:hidden;}
+.ov-chart-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #F0F0F0;}
+.ov-chart-title{font-size:14px;font-weight:800;color:#1F2937;}
+.ov-chart-body{padding:20px;min-height:200px;display:flex;align-items:center;justify-content:center;}
+.ov-table-wrap{padding:20px;}
+.ov-table{width:100%;border-collapse:collapse;}
+.ov-table th{padding:10px 14px;font-size:12px;font-weight:700;color:#6B7280;text-transform:uppercase;background:#F9FAFB;border-bottom:2px solid #F0F0F0;text-align:left;}
+.ov-table td{padding:13px 14px;font-size:13px;color:#374151;border-bottom:1px solid #F5F5F5;}
+.ov-table tr:last-child td{border-bottom:none;}
+.ov-table tr:hover td{background:#FAFAFA;}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
+.status-pending{background:#FEF3EC;color:#F05322;}
+.status-released{background:#D1FAE5;color:#065F46;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .ov-cards{grid-template-columns:1fr 1fr;}
+  .ov-release{flex-direction:column;align-items:flex-start;}
+  .fi-tab{padding:10px 16px;font-size:13px;}
+}
+@media(max-width:700px){
+  .fi-title{font-size:18px;}
+  .ov-cards{grid-template-columns:1fr;}
+  .ov-card{padding:16px 18px;}
+  .ov-card-val{font-size:18px;}
+  .ov-chart{margin:14px 12px 0;}
+  .ov-chart-body{min-height:140px;}
+  .ov-release{margin:14px 12px 0;padding:14px;}
+  .ov-release-left{gap:10px;}
+  .ov-release-val{font-size:18px;}
+  .ov-table-wrap{padding:12px;}
+  .ov-table thead{display:none;}
+  .ov-table tbody tr{
+    display:block;
+    border:1px solid #f0f0f0;
+    border-radius:10px;
+    margin-bottom:10px;
+    padding:12px;
+    background:#fff;
+  }
+  .ov-table tbody td{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:6px 0;
+    border-bottom:1px solid #f9f9f9;
+    font-size:12px;
+  }
+  .ov-table tbody td:last-child{border-bottom:none;}
+  .ov-table tbody td::before{
+    content:attr(data-label);
+    font-weight:800;
+    color:#aaa;
+    font-size:10px;
+    text-transform:uppercase;
+    margin-right:8px;
+    flex-shrink:0;
+  }
+}
+@media(max-width:480px){
+  .fi-tab{padding:8px 10px;font-size:11px;}
+  .ov-card-val{font-size:16px;}
+  .ov-release-val{font-size:16px;}
+}
+</style>
+
+<div class="fi-wrap">
+  <div class="fi-breadcrumb">
+    <a href="{{ url_for('dashboard.index') }}">Home</a>
+    <span style="margin:0 5px;">›</span>
+    <span style="color:#1F2937;font-weight:700;">My Income</span>
+  </div>
+  <div class="fi-title">My Income</div>
+
+  <div class="fi-tabs">
+    <a class="fi-tab active" href="{{ url_for('finance.income_overview') }}">Income Overview</a>
+    <a class="fi-tab" href="{{ url_for('finance.income_statement') }}">Income Statement</a>
+    <a class="fi-tab" href="{{ url_for('finance.my_income') }}">Income Details</a>
+  </div>
+
+  <div class="fi-box">
+    <!-- Summary Cards -->
+    <div class="ov-cards">
+      <div class="ov-card">
+        <div class="ov-card-label">To Be Released <i class="fas fa-info-circle"></i></div>
+        <div class="ov-card-val">BDT {{ "%.2f"|format(to_release) }}</div>
+        <div class="ov-card-sub">Next release: {{ release_date }}</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-card-label">Pending Return <i class="fas fa-info-circle"></i></div>
+        <div class="ov-card-val">BDT {{ "%.2f"|format(pending_return) }}</div>
+        <div class="ov-card-sub">Pending refunds</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-card-label">Shared Wallet <i class="fas fa-info-circle"></i></div>
+        <div class="ov-card-val">BDT 0.00</div>
+        <div class="ov-card-sub">Available balance</div>
+      </div>
+    </div>
+
+    <!-- Release Info -->
+    <div class="ov-release">
+      <div class="ov-release-left">
+        <div class="ov-release-icon">💰</div>
+        <div>
+          <div class="ov-release-title">Next Payment Release</div>
+          <div class="ov-release-sub">Estimated release date: {{ release_date }}</div>
+        </div>
+      </div>
+      <div class="ov-release-val">BDT {{ "%.2f"|format(to_release) }}</div>
+    </div>
+
+    <!-- Chart -->
+    <div class="ov-chart">
+      <div class="ov-chart-header">
+        <div class="ov-chart-title">Income Overview (Last 30 Days)</div>
+        <a href="{{ url_for('finance.my_income') }}" style="font-size:13px;font-weight:700;color:#F05322;text-decoration:none;">View Details ›</a>
+      </div>
+      <div class="ov-chart-body">
+        <div style="text-align:center;color:#9CA3AF;">
+          <div style="font-size:36px;margin-bottom:8px;">📊</div>
+          <div style="font-size:14px;font-weight:600;">Chart coming soon</div>
+          <div style="font-size:12px;margin-top:4px;">
+            <a href="{{ url_for('finance.my_income') }}" style="color:#F05322;font-weight:700;">View Income Details →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="ov-table-wrap">
+      <div style="font-size:15px;font-weight:800;color:#1F2937;margin-bottom:14px;">Recent Transactions</div>
+      <table class="ov-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if recent_transactions %}
+            {% for t in recent_transactions %}
+            <tr>
+              <td data-label="Date">{{ t.transaction_date.strftime('%d %b %Y') if t.transaction_date else '—' }}</td>
+              <td data-label="Description" style="font-weight:600;">{{ t.fee_name or '—' }}</td>
+              <td data-label="Amount" style="font-weight:700;color:{{ '#16A34A' if t.amount >= 0 else '#DC2626' }};">BDT {{ "%.2f"|format(t.amount) }}</td>
+              <td data-label="Status"><span class="status-badge status-released">Released</span></td>
+            </tr>
+            {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="4" style="text-align:center;padding:30px;color:#9CA3AF;">
+              <div style="font-size:32px;margin-bottom:8px;">💸</div>
+              No recent transactions
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

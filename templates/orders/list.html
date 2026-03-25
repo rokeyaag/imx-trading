@@ -1,0 +1,612 @@
+﻿{% extends "base.html" %}
+{% block title %}Order Management - IMX Trading{% endblock %}
+{% block page_title %}{% endblock %}
+{% block content %}
+
+<style>
+*{box-sizing:border-box;}
+.om-wrap{max-width:1200px;margin:0 auto;}
+.om-main-tabs{display:flex;background:#fff;border-bottom:2px solid #F0F0F0;padding:0 16px;overflow-x:auto;border-radius:10px 10px 0 0;}
+.omtab{padding:14px 18px;font-size:14px;font-weight:600;color:#6B7280;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+.omtab:hover{color:#F05322;}
+.omtab.active{color:#F05322;border-bottom-color:#F05322;font-weight:700;}
+.omtab-badge{background:#F05322;color:#fff;border-radius:10px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;padding:0 5px;}
+.omtab-badge-blue{background:#3B82F6;}
+.om-sub-tabs{display:flex;background:#fff;border-bottom:1px solid #F0F0F0;}
+.osub{flex:1;padding:14px;text-align:center;font-size:14px;font-weight:600;color:#6B7280;cursor:pointer;border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;}
+.osub:hover{color:#F05322;background:#FEF3EC;}
+.osub.active{color:#F05322;border-bottom-color:#F05322;background:#FEF3EC;}
+.om-banner{background:#EFF6FF;border-bottom:1px solid #BFDBFE;padding:12px 18px;display:flex;align-items:center;gap:10px;font-size:14px;color:#374151;flex-wrap:wrap;}
+.om-filter{background:#fff;padding:16px 18px;}
+.filter-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.filter-label{font-size:14px;font-weight:700;color:#374151;white-space:nowrap;}
+.sla-new{background:#DC2626;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:4px;}
+.filter-btn{background:#fff;border:1.5px solid #E5E7EB;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;font-family:'Nunito',sans-serif;}
+.filter-btn:hover,.filter-btn.active{border-color:#F05322;color:#F05322;background:#FEF3EC;}
+.search-box{display:flex;align-items:center;border:1.5px solid #E5E7EB;border-radius:8px;overflow:hidden;background:#fff;}
+.search-box-label{font-size:13px;font-weight:600;color:#374151;padding:9px 12px;border-right:1px solid #E5E7EB;white-space:nowrap;background:#F9FAFB;}
+.search-box input{border:none;outline:none;padding:9px 8px;font-size:13px;font-family:'Nunito',sans-serif;width:160px;}
+.search-box-icon{padding:0 10px;color:#9CA3AF;cursor:pointer;}
+.om-bulk-bar{background:#fff;padding:11px 18px;display:flex;align-items:center;gap:8px;border-top:1px solid #F0F0F0;flex-wrap:wrap;}
+.bulk-btn{background:#fff;border:1.5px solid #E5E7EB;border-radius:6px;padding:7px 14px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:5px;}
+.bulk-btn:hover{border-color:#F05322;color:#F05322;}
+.sort-select{border:1.5px solid #E5E7EB;border-radius:6px;padding:7px 12px;font-size:13px;font-family:'Nunito',sans-serif;color:#374151;outline:none;}
+.om-table-head{display:grid;grid-template-columns:50px 1fr 150px 170px 130px 230px;gap:8px;padding:10px 18px;background:#F9FAFB;border-top:1px solid #F0F0F0;font-size:12px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.5px;}
+.order-card{background:#fff;border:1px solid #F0F0F0;margin-bottom:6px;border-radius:8px;overflow:visible;}
+.order-card-header{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid #F8F8F8;gap:12px;flex-wrap:wrap;background:#FAFAFA;border-radius:8px 8px 0 0;}
+.order-card-header-left{display:flex;align-items:center;gap:10px;flex:1;flex-wrap:wrap;}
+.customer-avatar{width:28px;height:28px;border-radius:50%;background:#F05322;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.customer-phone{font-size:14px;font-weight:700;color:#F05322;}
+.package-info{font-size:13px;color:#374151;font-weight:600;}
+.campaign-badge{background:#FEF3EC;color:#F05322;border:1px solid #F05322;border-radius:4px;font-size:11px;font-weight:700;padding:2px 8px;}
+.order-number-text{font-size:13px;color:#6B7280;}
+.order-number-text strong{color:#3B82F6;cursor:pointer;}
+.create-time{font-size:13px;color:#9CA3AF;margin-left:auto;display:flex;align-items:center;gap:4px;}
+.order-row{display:grid;grid-template-columns:50px 1fr 150px 170px 130px 230px;gap:8px;padding:14px 18px;align-items:start;}
+.product-img{width:60px;height:60px;border-radius:8px;background:#F5F6FA;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.product-name{font-size:14px;font-weight:700;color:#1F2937;line-height:1.4;margin-bottom:3px;}
+.product-sku{font-size:12px;color:#9CA3AF;}
+.product-more{font-size:13px;color:#F05322;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:3px;}
+.price-original{font-size:13px;color:#9CA3AF;text-decoration:line-through;}
+.price-actual{font-size:16px;font-weight:800;color:#1F2937;}
+.price-qty{color:#F05322;font-size:14px;font-weight:700;}
+.pay-method{font-size:12px;color:#6B7280;margin-top:4px;}
+.delivery-name{font-size:14px;font-weight:600;color:#374151;}
+.delivery-sub{font-size:12px;color:#9CA3AF;margin-top:3px;}
+.badge-ready{font-size:14px;font-weight:700;color:#1F2937;}
+.badge-shipped{font-size:14px;font-weight:700;color:#10B981;}
+.badge-delivered{font-size:14px;font-weight:700;color:#16A34A;}
+.badge-cancelled{font-size:14px;font-weight:700;color:#DC2626;}
+.badge-returned{font-size:14px;font-weight:700;color:#7C3AED;}
+.sla-timer{background:#F0F9FF;border:1px solid #BAE6FD;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;color:#0369A1;display:inline-flex;align-items:center;gap:4px;margin-top:6px;}
+.print-links{display:flex;align-items:center;gap:4px;margin-bottom:8px;flex-wrap:nowrap;}
+.print-link{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#374151;text-decoration:none;font-weight:600;padding:4px 6px;border-radius:4px;white-space:nowrap;}
+.print-link:hover{color:#F05322;background:#FEF3EC;}
+.print-sep{color:#D1D5DB;}
+.btn-logistic{background:#fff;border:1.5px solid #F05322;border-radius:6px;padding:7px 14px;font-size:13px;font-weight:700;color:#F05322;cursor:pointer;width:100%;font-family:'Nunito',sans-serif;margin-bottom:6px;text-align:center;}
+.btn-logistic:hover{background:#FEF3EC;}
+.btn-more-act{background:#fff;border:1.5px solid #F05322;border-radius:6px;padding:7px 14px;font-size:13px;font-weight:700;color:#F05322;cursor:pointer;width:100%;font-family:'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px;}
+.btn-more-act:hover{background:#FEF3EC;}
+.drop-wrap{position:relative;}
+.drop-menu{display:none;position:absolute;top:110%;left:0;background:#fff;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,0.18);padding:6px;z-index:99999;min-width:200px;border:1px solid #F0F0F0;}
+.drop-menu.right{left:auto;right:0;}
+.drop-menu.show{display:block;}
+.drop-menu a{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px;font-weight:600;color:#374151;text-decoration:none;border-radius:6px;}
+.drop-menu a:hover{background:#FEF3EC;color:#F05322;}
+.drop-menu hr{border:none;border-top:1px solid #F0F0F0;margin:4px 0;}
+.om-pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fff;border-radius:0 0 10px 10px;border:1px solid #F0F0F0;border-top:none;flex-wrap:wrap;gap:10px;}
+.pag-btn{background:#fff;border:1.5px solid #E5E7EB;border-radius:6px;padding:7px 14px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.pag-btn:hover{border-color:#F05322;color:#F05322;}
+.pag-num{background:#F05322;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+.om-empty{text-align:center;padding:60px;background:#fff;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:999999;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#fff;border-radius:14px;width:500px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:modalIn 0.2s ease;}
+@keyframes modalIn{from{transform:scale(0.95);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #F0F0F0;}
+.modal-title{font-size:16px;font-weight:800;color:#1F2937;}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:#9CA3AF;line-height:1;}
+.modal-close:hover{color:#F05322;}
+.modal-body{padding:20px;}
+.modal-progress{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;position:relative;}
+.modal-progress::before{content:'';position:absolute;top:17px;left:8%;right:8%;height:3px;background:#E5E7EB;z-index:0;}
+.prog-line{position:absolute;top:17px;left:8%;height:3px;background:#F05322;z-index:1;transition:width 0.4s ease;}
+.mstep{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2;flex:1;}
+.mstep-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:3px solid #E5E7EB;background:#fff;transition:all 0.3s;}
+.mstep-dot.done{background:#F05322;border-color:#F05322;color:#fff;}
+.mstep-dot.active{background:#fff;border-color:#F05322;color:#F05322;}
+.mstep-label{font-size:10px;font-weight:700;color:#9CA3AF;text-align:center;max-width:65px;line-height:1.3;}
+.mstep-label.done,.mstep-label.active{color:#F05322;}
+.modal-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.modal-info-item{background:#F9FAFB;border-radius:8px;padding:10px 12px;}
+.modal-info-label{font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;}
+.modal-info-val{font-size:13px;font-weight:700;color:#1F2937;}
+.modal-timeline-title{font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.modal-timeline{border-left:3px solid #F05322;margin-left:10px;padding-left:16px;}
+.mtime-item{position:relative;margin-bottom:12px;}
+.mtime-item::before{content:'';position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:#F05322;border:2px solid #fff;box-shadow:0 0 0 2px #F05322;}
+.mtime-date{font-size:11px;color:#9CA3AF;margin-bottom:2px;}
+.mtime-text{font-size:13px;font-weight:700;color:#1F2937;}
+.modal-footer{padding:14px 20px;border-top:1px solid #F0F0F0;display:flex;justify-content:flex-end;}
+.modal-footer-btn{background:#F9FAFB;border:1.5px solid #E5E7EB;border-radius:8px;padding:8px 24px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;color:#374151;}
+.modal-footer-btn:hover{border-color:#F05322;color:#F05322;}
+@media(max-width:1000px){
+  .om-table-head{display:none;}
+  .order-row{grid-template-columns:40px 1fr;gap:10px;}
+  .order-row>div:nth-child(n+3){grid-column:2;}
+}
+@media(max-width:600px){
+  .order-card-header{flex-direction:column;align-items:flex-start;gap:6px;}
+  .create-time{margin-left:0;}
+  .omtab{padding:10px 8px;font-size:12px;}
+  .om-sub-tabs{flex-direction:column;}
+  .osub{padding:10px;}
+  .modal-info-grid{grid-template-columns:1fr;}
+}
+</style>
+
+<div class="om-wrap">
+
+<div style="font-size:13px;color:#9CA3AF;margin-bottom:10px;">
+  <a href="{{ url_for('dashboard.index') }}" style="color:#9CA3AF;text-decoration:none;">Homepage</a>
+  <span style="margin:0 6px;">›</span>
+  <span style="color:#1F2937;font-weight:700;">Order Management</span>
+</div>
+
+<div style="background:#fff;border-radius:10px 10px 0 0;border:1px solid #F0F0F0;border-bottom:none;">
+
+<div class="om-main-tabs">
+  <div class="omtab active" onclick="switchMainTab(this,'all')">All</div>
+  <div class="omtab" onclick="switchMainTab(this,'unpaid')">Unpaid</div>
+  <div class="omtab" onclick="switchMainTab(this,'to_ship')">To Ship <span class="omtab-badge">{{ orders|selectattr('status','eq','ready_to_ship')|list|length }}</span></div>
+  <div class="omtab" onclick="switchMainTab(this,'shipping')">Shipping <span class="omtab-badge omtab-badge-blue">{{ orders|selectattr('status','eq','shipped')|list|length }}</span></div>
+  <div class="omtab" onclick="switchMainTab(this,'delivered')">Delivered</div>
+  <div class="omtab" onclick="switchMainTab(this,'failed')">Failed Delivery</div>
+  <div class="omtab" onclick="switchMainTab(this,'cancelled')">Cancellation</div>
+  <div class="omtab" onclick="switchMainTab(this,'returned')">Return Or Refund</div>
+</div>
+
+<div class="om-sub-tabs">
+  <div class="osub active" onclick="switchSubTab(this,'pack')"><i class="fas fa-box"></i> To Pack</div>
+  <div class="osub" onclick="switchSubTab(this,'arrange')"><i class="fas fa-truck"></i> To Arrange Shipment</div>
+  <div class="osub" onclick="switchSubTab(this,'handover')">
+    <i class="fas fa-handshake"></i> To Handover
+    <span class="omtab-badge" style="margin-left:4px;">{{ orders|selectattr('status','eq','ready_to_ship')|list|length }}</span>
+  </div>
+</div>
+
+<div class="om-banner" id="omBanner">
+  <i class="fas fa-info-circle" style="color:#3B82F6;font-size:16px;flex-shrink:0;"></i>
+  <span>In the "To Handover" step Print AWB & Invoice and paste on the package to ensure smooth delivery.</span>
+  <a href="#" style="color:#F05322;font-weight:700;white-space:nowrap;font-size:13px;margin-left:auto;">Go to Logistics Center ›</a>
+  <button onclick="document.getElementById('omBanner').style.display='none'" style="background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:18px;margin-left:8px;">✕</button>
+</div>
+
+<div class="om-filter">
+  <div class="filter-row">
+    <span class="sla-new">NEW</span>
+    <span class="filter-label">Fulfillment SLA:</span>
+    <button class="filter-btn"><i class="fas fa-info-circle" style="color:#9CA3AF;margin-right:4px;"></i>About to Breach SLA(0)</button>
+    <button class="filter-btn"><i class="fas fa-info-circle" style="color:#9CA3AF;margin-right:4px;"></i>SLA Breached(0)</button>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Print Status:</span>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">AWB Unprinted</button>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">AWB Printed</button>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">Invoice Unprinted</button>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">Invoice Printed</button>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">PickList Unprinted</button>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">PickList Printed</button>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Pickup Status:</span>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">New</button>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">Late Pickup</button>
+    <button class="filter-btn" onclick="this.classList.toggle('active')">Failed Pickup</button>
+  </div>
+  <div class="filter-row">
+    <div class="search-box">
+      <span class="search-box-label">Order Number</span>
+      <input type="text" id="orderSearch" oninput="searchOrders()" placeholder="">
+      <span class="search-box-icon"><i class="fas fa-pencil-alt"></i></span>
+      <span class="search-box-icon"><i class="fas fa-search"></i></span>
+    </div>
+    <div class="search-box">
+      <span class="search-box-label">Tracking Number</span>
+      <input type="text" placeholder="">
+      <span class="search-box-icon"><i class="fas fa-pencil-alt"></i></span>
+      <span class="search-box-icon"><i class="fas fa-search"></i></span>
+    </div>
+  </div>
+  <div>
+    <a href="#" style="color:#F05322;font-size:14px;font-weight:600;text-decoration:none;" onclick="toggleMore();return false;">
+      More <i class="fas fa-chevron-down" id="moreIcon" style="font-size:11px;transition:transform 0.2s;"></i>
+    </a>
+  </div>
+  <div id="moreFilters" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #F0F0F0;">
+    <div class="filter-row">
+      <div class="search-box"><span class="search-box-label">Customer Name</span><input type="text" style="width:120px;"><span class="search-box-icon"><i class="fas fa-search"></i></span></div>
+      <div class="search-box"><span class="search-box-label">Product Name</span><input type="text" style="width:120px;"><span class="search-box-icon"><i class="fas fa-search"></i></span></div>
+      <select class="sort-select"><option>Payment Method</option><option>COD</option><option>Online</option></select>
+    </div>
+  </div>
+</div>
+
+<div class="om-bulk-bar">
+  <input type="checkbox" id="selectAll" onchange="toggleAll(this)" style="width:16px;height:16px;cursor:pointer;">
+  <span id="selectedCount" style="font-size:14px;color:#6B7280;">Page 1, 1 - {{ orders|length }} of {{ orders|length }} items</span>
+  <div class="drop-wrap">
+    <button class="bulk-btn" onclick="toggleDrop('printAWBDrop');event.stopPropagation();"><i class="fas fa-print"></i> Print AWB <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+    <div class="drop-menu" id="printAWBDrop">
+      <a href="#" onclick="printSelected('awb');return false;"><i class="fas fa-print"></i> Print AWB Full Info</a>
+      <a href="#" onclick="printSelected('invoice');return false;"><i class="fas fa-file-invoice"></i> Print Invoice</a>
+      <a href="#" onclick="printSelected('picklist');return false;"><i class="fas fa-list"></i> Print PickList</a>
+      <a href="#" onclick="printSelected('manifest');return false;"><i class="fas fa-file-alt"></i> Print Manifest</a>
+      <hr>
+      <a href="#" onclick="printAll();return false;"><i class="fas fa-print"></i> Print All</a>
+    </div>
+  </div>
+  <div class="drop-wrap">
+    <button class="bulk-btn" onclick="toggleDrop('exportDrop');event.stopPropagation();"><i class="fas fa-file-export"></i> Export <i class="fas fa-chevron-down" style="font-size:10px;"></i></button>
+    <div class="drop-menu" id="exportDrop">
+      <a href="#"><i class="fas fa-file-csv"></i> Export as CSV</a>
+      <a href="#"><i class="fas fa-file-excel"></i> Export as Excel</a>
+    </div>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+    <span style="font-size:14px;color:#374151;font-weight:600;">Sort By</span>
+    <select class="sort-select"><option>Oldest Order Created</option><option>Newest Order Created</option></select>
+  </div>
+</div>
+
+<div class="om-table-head">
+  <div></div>
+  <div>Product</div>
+  <div>Total Amount</div>
+  <div>Delivery</div>
+  <div>Status</div>
+  <div>Actions</div>
+</div>
+
+</div>
+
+{% for order in orders %}
+<div class="order-card"
+  data-status="{{ order.status }}"
+  data-number="{{ order.order_number|lower if order.order_number else '' }}"
+  data-awb="{{ url_for('orders_bp.print_awb', order_id=order.id) }}"
+  data-invoice="{{ url_for('orders_bp.print_invoice', order_id=order.id) }}"
+  data-picklist="{{ url_for('orders_bp.print_picklist', order_id=order.id) }}">
+
+  <div class="order-card-header">
+    <div class="order-card-header-left">
+      <input type="checkbox" class="order-check" onchange="updateCount()" style="width:16px;height:16px;cursor:pointer;">
+      <div class="customer-avatar">{{ (order.customer_name or 'U')[0] }}</div>
+      <span class="customer-phone">{{ order.customer_phone or 'N/A' }}</span>
+      <i class="fas fa-comment-dots" style="color:#9CA3AF;font-size:14px;cursor:pointer;"></i>
+      <span class="package-info">Package 1 <strong>(1 Item)</strong></span>
+      {% if order.is_campaign %}<span class="campaign-badge">Campaign</span>{% endif %}
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <span class="order-number-text">Order Number: <strong>{{ order.order_number or 'N/A' }}</strong>
+        <i class="fas fa-copy" style="font-size:11px;color:#9CA3AF;margin-left:3px;cursor:pointer;" onclick="navigator.clipboard.writeText('{{ order.order_number }}')"></i>
+      </span>
+      <span class="create-time">Create Time: {{ order.created_at.strftime('%d %b %Y %H:%M') if order.created_at else 'N/A' }} <i class="fas fa-chevron-right" style="font-size:11px;"></i></span>
+    </div>
+  </div>
+
+  <div class="order-row">
+    <div style="padding-top:4px;"><input type="checkbox" class="order-check" onchange="updateCount()" style="width:16px;height:16px;cursor:pointer;"></div>
+
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <div class="product-img">📦</div>
+      <div>
+        <div class="product-name">{{ order.product_name or 'N/A' }}</div>
+        <div class="product-sku">Seller SKU: {{ order.product_sku or 'N/A' }}</div>
+        <div class="product-more">More <i class="fas fa-chevron-down" style="font-size:10px;"></i></div>
+      </div>
+    </div>
+
+    <div>
+      {% if order.original_price and order.original_price != order.total %}
+      <div class="price-original">৳{{ "%.0f"|format(order.original_price) }}</div>
+      {% endif %}
+      <div class="price-actual">৳{{ "%.0f"|format(order.total) }}</div>
+      <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+        <span style="color:#9CA3AF;font-size:13px;">✕</span>
+        <span class="price-qty">{{ order.quantity }}</span>
+      </div>
+      <div class="pay-method">{{ order.payment_method or 'COD' }}</div>
+      {% if order.payment_method and order.payment_method != 'COD' %}
+      <div style="font-size:12px;color:#9CA3AF;">Gnbkash Token Ebank</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="delivery-name">{{ order.delivery or 'Standard' }}</div>
+      {% if order.tracking_number %}
+      <div style="font-size:12px;color:#9CA3AF;margin-top:2px;">FM 3PL: BD-DEX</div>
+      <div class="delivery-sub">TN: {{ order.tracking_number }}</div>
+      {% endif %}
+    </div>
+
+    <div>
+      {% if order.status == 'ready_to_ship' %}
+        <div class="badge-ready">Ready To Ship</div>
+        <div class="sla-timer"><i class="fas fa-clock"></i> 95.8 hrs</div>
+      {% elif order.status == 'shipped' %}
+        <div class="badge-shipped">Shipping</div>
+      {% elif order.status == 'delivered' %}
+        <div class="badge-delivered">Delivered</div>
+      {% elif order.status == 'cancelled' %}
+        <div class="badge-cancelled">Cancelled</div>
+      {% elif order.status == 'returned' %}
+        <div class="badge-returned">Returned</div>
+      {% else %}
+        <div class="badge-ready">{{ order.status }}</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="print-links">
+        <a href="{{ url_for('orders_bp.print_awb', order_id=order.id) }}" target="_blank" class="print-link"><i class="fas fa-print"></i> AWB</a>
+        <span class="print-sep">|</span>
+        <a href="{{ url_for('orders_bp.print_invoice', order_id=order.id) }}" target="_blank" class="print-link"><i class="fas fa-file-invoice"></i> Invoice</a>
+        <span class="print-sep">|</span>
+        <a href="{{ url_for('orders_bp.print_picklist', order_id=order.id) }}" target="_blank" class="print-link"><i class="fas fa-list"></i> PickList</a>
+      </div>
+      <button class="btn-logistic" onclick="openLogistic(
+        '{{ order.order_number }}',
+        '{{ order.status }}',
+        '{{ order.tracking_number or 'N/A' }}',
+        '{{ order.delivery or 'Standard' }}',
+        '{{ order.customer_name }}',
+        '{{ order.customer_phone }}',
+        '৳{{ '%.0f'|format(order.total) }}',
+        '{{ order.payment_method or 'COD' }}',
+        '{{ order.created_at.strftime('%d %b %Y %H:%M') if order.created_at else 'N/A' }}'
+      )">Logistic Status</button>
+      <div class="drop-wrap">
+        <button class="btn-more-act" onclick="toggleDrop('act{{ loop.index }}');event.stopPropagation();">
+          More Actions <i class="fas fa-chevron-down" style="font-size:10px;"></i>
+        </button>
+        <div class="drop-menu right" id="act{{ loop.index }}">
+          <a href="{{ url_for('orders_bp.print_awb', order_id=order.id) }}" target="_blank"><i class="fas fa-print"></i> Print AWB</a>
+          <a href="{{ url_for('orders_bp.print_invoice', order_id=order.id) }}" target="_blank"><i class="fas fa-file-invoice"></i> Print Invoice</a>
+          <a href="{{ url_for('orders_bp.print_picklist', order_id=order.id) }}" target="_blank"><i class="fas fa-list"></i> Print PickList</a>
+          <a href="#"><i class="fas fa-file-alt"></i> Print Manifest</a>
+          <hr>
+          <a href="#"><i class="fas fa-sticky-note"></i> Seller Note</a>
+          <a href="#" style="color:#DC2626;" onclick="return confirm('Cancel order {{ order.order_number }}?');"><i class="fas fa-times-circle"></i> Cancel Order</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="om-empty">
+  <div style="font-size:48px;margin-bottom:12px;">📋</div>
+  <div style="color:#9CA3AF;font-size:15px;font-weight:600;">Empty data</div>
+</div>
+{% endfor %}
+
+<div class="om-pagination">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="pag-btn"><i class="fas fa-chevron-left"></i> Previous</button>
+    <div class="pag-num">1</div>
+    <button class="pag-btn">Next <i class="fas fa-chevron-right"></i></button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="font-size:14px;color:#374151;font-weight:600;">Items per page:</span>
+    <select class="sort-select"><option>80</option><option>40</option><option>20</option></select>
+  </div>
+</div>
+
+</div>
+
+<!-- Logistic Modal -->
+<div class="modal-overlay" id="logisticModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fas fa-truck" style="color:#F05322;margin-right:8px;"></i>Logistic Status</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-progress">
+        <div class="prog-line" id="progLine" style="width:0%;"></div>
+        <div class="mstep">
+          <div class="mstep-dot done"><i class="fas fa-check"></i></div>
+          <div class="mstep-label done">Order Placed</div>
+        </div>
+        <div class="mstep">
+          <div class="mstep-dot done"><i class="fas fa-box"></i></div>
+          <div class="mstep-label done">Packed</div>
+        </div>
+        <div class="mstep">
+          <div class="mstep-dot" id="step3"><i class="fas fa-shipping-fast"></i></div>
+          <div class="mstep-label" id="step3label">Shipped</div>
+        </div>
+        <div class="mstep">
+          <div class="mstep-dot" id="step4"><i class="fas fa-home"></i></div>
+          <div class="mstep-label" id="step4label">Delivered</div>
+        </div>
+      </div>
+      <div class="modal-info-grid">
+        <div class="modal-info-item"><div class="modal-info-label">Order Number</div><div class="modal-info-val" id="m-ordernum">—</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Status</div><div class="modal-info-val" id="m-status">—</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Tracking Number</div><div class="modal-info-val" id="m-tracking">—</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Delivery Type</div><div class="modal-info-val" id="m-delivery">—</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Customer</div><div class="modal-info-val" id="m-customer">—</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Phone</div><div class="modal-info-val" id="m-phone">—</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Amount</div><div class="modal-info-val" id="m-amount">—</div></div>
+        <div class="modal-info-item"><div class="modal-info-label">Payment</div><div class="modal-info-val" id="m-payment">—</div></div>
+      </div>
+      <div class="modal-timeline-title">Timeline</div>
+      <div class="modal-timeline">
+        <div class="mtime-item"><div class="mtime-date" id="m-date1">—</div><div class="mtime-text">Order placed successfully</div></div>
+        <div class="mtime-item"><div class="mtime-date" id="m-date2">—</div><div class="mtime-text">Package packed & ready</div></div>
+        <div class="mtime-item"><div class="mtime-date" id="m-date3">—</div><div class="mtime-text" id="m-text3">In transit to destination</div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-footer-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var currentMain='all';
+var currentSub='pack';
+var totalOrders={{ orders|length }};
+
+function updateCount(){
+  var selected=document.querySelectorAll('.order-check:checked').length;
+  var el=document.getElementById('selectedCount');
+  if(selected>0){
+    el.textContent='Selected '+selected+' items';
+    el.style.color='#F05322';
+    el.style.fontWeight='700';
+  } else {
+    el.textContent='Page 1, 1 - '+totalOrders+' of '+totalOrders+' items';
+    el.style.color='#6B7280';
+    el.style.fontWeight='400';
+  }
+}
+function switchMainTab(el,tab){
+  document.querySelectorAll('.omtab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  currentMain=tab;
+  filterOrders();
+}
+function switchSubTab(el,sub){
+  document.querySelectorAll('.osub').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  currentSub=sub;
+  filterOrders();
+}
+function filterOrders(){
+  document.querySelectorAll('.order-card').forEach(function(card){
+    var s=card.dataset.status;
+    var show=false;
+    if(currentMain==='all') show=true;
+    else if(currentMain==='to_ship'&&s==='ready_to_ship') show=true;
+    else if(currentMain==='shipping'&&s==='shipped') show=true;
+    else if(currentMain==='delivered'&&s==='delivered') show=true;
+    else if(currentMain==='cancelled'&&s==='cancelled') show=true;
+    else if(currentMain==='returned'&&s==='returned') show=true;
+    card.style.display=show?'':'none';
+  });
+}
+function searchOrders(){
+  var q=document.getElementById('orderSearch').value.toLowerCase();
+  document.querySelectorAll('.order-card').forEach(function(card){
+    card.style.display=card.dataset.number.includes(q)?'':'none';
+  });
+}
+function toggleMore(){
+  var mf=document.getElementById('moreFilters');
+  var ic=document.getElementById('moreIcon');
+  if(mf.style.display==='none'){mf.style.display='block';ic.style.transform='rotate(180deg)';}
+  else{mf.style.display='none';ic.style.transform='rotate(0deg)';}
+}
+function toggleAll(cb){
+  document.querySelectorAll('.order-check').forEach(function(c){c.checked=cb.checked;});
+  updateCount();
+}
+function toggleDrop(id){
+  var isOpen=document.getElementById(id)&&document.getElementById(id).classList.contains('show');
+  document.querySelectorAll('.drop-menu').forEach(function(m){m.classList.remove('show');});
+  if(!isOpen){var el=document.getElementById(id);if(el)el.classList.add('show');}
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.drop-wrap')){
+    document.querySelectorAll('.drop-menu').forEach(function(m){m.classList.remove('show');});
+  }
+});
+
+function collectUrls(type, allVisible){
+  var urls=[];
+  document.querySelectorAll('.order-card').forEach(function(card){
+    var shouldInclude=allVisible
+      ? card.style.display!=='none'
+      : card.querySelector('.order-check:checked');
+    if(shouldInclude){
+      var url='';
+      if(type==='awb') url=card.dataset.awb;
+      else if(type==='invoice') url=card.dataset.invoice;
+      else if(type==='picklist') url=card.dataset.picklist;
+      else if(type==='manifest') url=card.dataset.awb;
+      if(url) urls.push(url);
+    }
+  });
+  return urls;
+}
+
+function openBulkPrint(urls, label){
+  if(urls.length===0){alert('আগে অর্ডার select করুন!');return;}
+  var iframes='';
+  urls.forEach(function(url){
+    iframes+='<iframe src="'+url+'" style="width:100%;height:820px;border:1px solid #E5E7EB;margin-bottom:12px;border-radius:8px;" onload="this.style.height=(this.contentWindow.document.body.scrollHeight+40)+\'px\'"></iframe>';
+  });
+  var win=window.open('','_blank');
+  win.document.write('<!DOCTYPE html><html><head><title>Bulk Print - IMX Trading</title>');
+  win.document.write('<style>');
+  win.document.write('*{box-sizing:border-box;margin:0;padding:0;}');
+  win.document.write('body{font-family:Nunito,sans-serif;background:#F5F6FA;padding:0;}');
+  win.document.write('.topbar{background:#F05322;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.15);}');
+  win.document.write('.topbar h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;}');
+  win.document.write('.topbar-btns{display:flex;gap:8px;}');
+  win.document.write('.btn-print{background:#fff;color:#F05322;border:none;padding:9px 22px;border-radius:8px;font-weight:800;cursor:pointer;font-size:14px;font-family:Nunito,sans-serif;}');
+  win.document.write('.btn-close{background:rgba(255,255,255,0.2);color:#fff;border:2px solid rgba(255,255,255,0.5);padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px;font-family:Nunito,sans-serif;}');
+  win.document.write('.content{padding:16px 24px;}');
+  win.document.write('.order-count{background:#fff;border-radius:8px;padding:10px 16px;margin-bottom:12px;font-size:13px;color:#6B7280;font-weight:600;border:1px solid #E5E7EB;}');
+  win.document.write('.order-count span{color:#F05322;font-weight:800;}');
+  win.document.write('@media print{.topbar{display:none;}.content{padding:0;}}');
+  win.document.write('</style></head><body>');
+  win.document.write('<div class="topbar">');
+  win.document.write('<h3>🖨️ Bulk Print — '+label+' ('+urls.length+' Orders)</h3>');
+  win.document.write('<div class="topbar-btns">');
+  win.document.write('<button class="btn-print" onclick="window.print()">🖨️ Print All</button>');
+  win.document.write('<button class="btn-close" onclick="window.close()">✕ Close</button>');
+  win.document.write('</div></div>');
+  win.document.write('<div class="content">');
+  win.document.write('<div class="order-count">Total <span>'+urls.length+'</span> orders selected for printing</div>');
+  win.document.write(iframes);
+  win.document.write('</div></body></html>');
+  win.document.close();
+}
+
+function printSelected(type){
+  var labels={'awb':'AWB Full Info','invoice':'Invoice','picklist':'PickList','manifest':'Manifest'};
+  var urls=collectUrls(type,false);
+  openBulkPrint(urls, labels[type]||'Print');
+  document.querySelectorAll('.drop-menu').forEach(function(m){m.classList.remove('show');});
+}
+function printAll(){
+  var urls=collectUrls('awb',true);
+  openBulkPrint(urls,'All AWB');
+  document.querySelectorAll('.drop-menu').forEach(function(m){m.classList.remove('show');});
+}
+
+function openLogistic(orderNum,status,tracking,delivery,customer,phone,amount,payment,date){
+  document.getElementById('m-ordernum').textContent=orderNum;
+  document.getElementById('m-status').textContent=status.replace(/_/g,' ').toUpperCase();
+  document.getElementById('m-tracking').textContent=tracking;
+  document.getElementById('m-delivery').textContent=delivery;
+  document.getElementById('m-customer').textContent=customer;
+  document.getElementById('m-phone').textContent=phone;
+  document.getElementById('m-amount').textContent=amount;
+  document.getElementById('m-payment').textContent=payment;
+  document.getElementById('m-date1').textContent=date;
+  document.getElementById('m-date2').textContent=date;
+  document.getElementById('m-date3').textContent=date;
+  var s3=document.getElementById('step3');
+  var s4=document.getElementById('step4');
+  var s3l=document.getElementById('step3label');
+  var s4l=document.getElementById('step4label');
+  var pl=document.getElementById('progLine');
+  var t3=document.getElementById('m-text3');
+  s3.className='mstep-dot';s4.className='mstep-dot';
+  s3l.className='mstep-label';s4l.className='mstep-label';
+  if(status==='delivered'){
+    s3.className='mstep-dot done';s4.className='mstep-dot done';
+    s3l.className='mstep-label done';s4l.className='mstep-label done';
+    pl.style.width='84%';t3.textContent='Package delivered successfully ✓';
+  } else if(status==='shipped'){
+    s3.className='mstep-dot active';s3l.className='mstep-label active';
+    pl.style.width='55%';t3.textContent='In transit to destination';
+  } else if(status==='cancelled'){
+    pl.style.width='20%';t3.textContent='Order cancelled ✕';
+  } else if(status==='ready_to_ship'){
+    pl.style.width='35%';t3.textContent='Awaiting pickup by courier';
+  } else {
+    pl.style.width='20%';t3.textContent='Processing';
+  }
+  document.getElementById('logisticModal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('logisticModal').classList.remove('show');
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,421 @@
+ {% extends "base.html" %}
+{% block title %}Reviews Management - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;color:#888;flex-wrap:wrap;}
+  .breadcrumb a{color:#888;text-decoration:none;}.breadcrumb a:hover{color:#f85606;}
+  .breadcrumb .sep{color:#ccc;}.breadcrumb .cur{color:#333;font-weight:700;}
+  .pg-title{font-size:20px;font-weight:900;color:#1a1a1a;margin-bottom:14px;}
+
+  /* ALERT BANNER */
+  .alert-banner{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;font-size:13px;color:#92400e;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
+  .alert-banner a{color:#f85606;font-weight:700;text-decoration:none;}
+  .alert-banner a:hover{text-decoration:underline;}
+  .alert-close{background:none;border:none;font-size:16px;color:#aaa;cursor:pointer;flex-shrink:0;}
+  .alert-close:hover{color:#555;}
+
+  /* PERFORMANCE OVERVIEW */
+  .perf-card{background:white;border-radius:12px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+  .perf-title{font-size:15px;font-weight:900;color:#1a1a1a;margin-bottom:16px;}
+  .perf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .perf-item{padding:16px;border:1px solid #f0f0f0;border-radius:10px;}
+  .perf-item-title{font-size:12px;font-weight:700;color:#555;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+  .perf-big{font-size:32px;font-weight:900;color:#f85606;margin-bottom:6px;}
+  .perf-big.green{color:#16a34a;}
+  .perf-sub{font-size:12px;color:#555;margin-bottom:3px;}
+  .perf-sub b{color:#333;}
+  .perf-sub.green{color:#16a34a;font-weight:700;}
+  .perf-bar-wrap{margin-top:8px;}
+  .perf-bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:4px;}
+  .perf-bar-fill{height:100%;border-radius:99px;background:#22c55e;}
+  .perf-target{font-size:11px;color:#aaa;margin-top:4px;}
+  .perf-check{font-size:13px;color:#16a34a;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+
+  /* TOOLS */
+  .tools-card{background:white;border-radius:12px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+  .tools-title{font-size:15px;font-weight:900;color:#1a1a1a;margin-bottom:6px;}
+  .tools-sub{font-size:12px;color:#888;margin-bottom:16px;}
+  .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .tool-item{border:1px solid #f0f0f0;border-radius:10px;padding:14px 16px;cursor:pointer;transition:all 0.15s;}
+  .tool-item:hover{border-color:#f85606;background:#fff5f0;}
+  .tool-item-title{font-size:13px;font-weight:800;color:#333;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .tool-item-desc{font-size:12px;color:#888;line-height:1.4;}
+  .tool-ico{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .tool-ico.blue{background:#dbeafe;}
+  .tool-ico.orange{background:#fff7ed;}
+  .tool-ico.purple{background:#f3e8ff;}
+  .tool-ico.yellow{background:#fefce8;}
+
+  /* REVIEW DETAIL TABS */
+  .rev-tabs{display:flex;gap:0;border-bottom:2px solid #f0f0f0;background:white;padding:0 20px;border-radius:12px 12px 0 0;}
+  .rev-tab{padding:13px 18px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.2s;}
+  .rev-tab:hover{color:#555;}
+  .rev-tab.active{color:#f85606;border-bottom-color:#f85606;}
+  .rev-panel{display:none;}.rev-panel.active{display:block;}
+
+  /* FILTER SECTION */
+  .filter-section{background:white;padding:16px 20px;border-bottom:1px solid #f5f5f5;}
+  .filter-row1{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .filter-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .filter-row3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .filter-label-bold{font-size:13px;font-weight:700;color:#333;white-space:nowrap;}
+
+  .filter-chip{padding:6px 14px;border:1.5px solid #e0e0e0;border-radius:20px;font-size:12px;font-weight:700;color:#555;cursor:pointer;background:white;transition:all 0.15s;}
+  .filter-chip:hover,.filter-chip.active{border-color:#f85606;color:#f85606;background:#fff5f0;}
+
+  .filter-star{padding:6px 12px;border:1.5px solid #e0e0e0;border-radius:20px;font-size:12px;font-weight:700;color:#555;cursor:pointer;background:white;transition:all 0.15s;display:flex;align-items:center;gap:3px;}
+  .filter-star:hover,.filter-star.active{border-color:#f59e0b;color:#f59e0b;background:#fffbeb;}
+
+  .filter-select-sm{padding:7px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:12px;color:#333;outline:none;font-family:'Nunito',sans-serif;background:white;cursor:pointer;min-width:140px;}
+  .filter-select-sm:focus{border-color:#f85606;}
+  .filter-input-sm{padding:7px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:12px;color:#333;outline:none;font-family:'Nunito',sans-serif;min-width:140px;}
+  .filter-input-sm:focus{border-color:#f85606;}
+  .filter-search-ico{padding:7px 12px;background:#f5f5f5;border:1.5px solid #e0e0e0;border-left:none;border-radius:0 8px 8px 0;cursor:pointer;font-size:13px;}
+  .filter-search-wrap{display:flex;}
+  .filter-search-wrap input{border-radius:8px 0 0 8px;}
+
+  .show-more-btn{color:#f85606;font-size:12px;font-weight:700;cursor:pointer;background:none;border:none;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:4px;}
+  .btn-reset-sm{padding:7px 16px;background:white;border:1.5px solid #ddd;border-radius:8px;font-size:12px;font-weight:700;color:#555;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-reset-sm:hover{border-color:#f85606;color:#f85606;}
+
+  /* BULK ACTION */
+  .bulk-bar{background:white;padding:12px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f5f5f5;}
+  .bulk-check{width:16px;height:16px;cursor:pointer;}
+  .bulk-count{font-size:13px;color:#555;font-weight:700;}
+  .btn-bulk{padding:7px 16px;background:#e5e7eb;color:#aaa;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:not-allowed;font-family:'Nunito',sans-serif;}
+  .btn-bulk.active{background:#f85606;color:white;cursor:pointer;}
+
+  /* REVIEW ITEMS */
+  .review-list{background:white;border-radius:0 0 12px 12px;}
+  .review-item{border-bottom:1px solid #f5f5f5;padding:16px 20px;}
+  .review-item:last-child{border-bottom:none;}
+
+  .review-order-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:6px;}
+  .review-order-num{font-size:12px;color:#2563eb;font-weight:700;display:flex;align-items:center;gap:6px;}
+  .review-order-num a{color:#2563eb;text-decoration:none;}
+  .review-order-num a:hover{text-decoration:underline;}
+  .copy-ico{color:#aaa;cursor:pointer;font-size:11px;}
+  .reviewer-info{display:flex;align-items:center;gap:6px;font-size:12px;color:#555;}
+  .reviewer-ava{width:26px;height:26px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:13px;}
+
+  .review-body{display:grid;grid-template-columns:1fr auto auto auto;gap:16px;align-items:start;}
+  .review-content{font-size:13px;}
+  .review-main-label{font-size:12px;font-weight:800;color:#333;margin-bottom:4px;}
+  .review-text{color:#555;line-height:1.5;margin-bottom:6px;}
+  .review-date{font-size:11px;color:#aaa;}
+
+  .review-rating{min-width:160px;}
+  .rating-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:12px;color:#555;}
+  .rating-row b{font-weight:700;}
+  .stars{color:#f59e0b;letter-spacing:1px;font-size:13px;}
+
+  .review-product{min-width:160px;}
+  .prod-card{display:flex;align-items:flex-start;gap:8px;}
+  .prod-img{width:38px;height:38px;border-radius:6px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;border:1px solid #eee;}
+  .prod-name{font-size:12px;font-weight:700;color:#333;line-height:1.4;}
+  .prod-id{font-size:11px;color:#aaa;margin-top:2px;display:flex;align-items:center;gap:4px;}
+
+  .review-action{min-width:80px;display:flex;align-items:flex-start;justify-content:flex-end;}
+  .btn-reply{padding:8px 20px;background:#f5f5f5;color:#555;border:1.5px solid #e0e0e0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-reply:hover{border-color:#f85606;color:#f85606;background:#fff5f0;}
+  .replied-badge{padding:6px 12px;background:#dcfce7;color:#16a34a;border-radius:8px;font-size:11px;font-weight:800;}
+
+  /* STARS helper */
+  .s5{color:#f59e0b;}
+  .s4{color:#f59e0b;}
+  .s3{color:#fbbf24;}
+  .s2{color:#d97706;}
+  .s1{color:#ef4444;}
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){.perf-grid{grid-template-columns:repeat(2,1fr);}.tools-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:900px){
+    .review-body{grid-template-columns:1fr;gap:10px;}
+    .review-rating,.review-product,.review-action{min-width:unset;}
+    .review-action{justify-content:flex-start;}
+    .tools-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:600px){
+    .perf-grid{grid-template-columns:1fr 1fr;}
+    .perf-big{font-size:24px;}
+    .tools-grid{grid-template-columns:1fr;}
+    .filter-row1,.filter-row2,.filter-row3{flex-wrap:wrap;}
+    .filter-chip,.filter-star{font-size:11px;padding:5px 10px;}
+    .rev-tab{padding:10px 10px;font-size:11px;}
+    .review-order-row{flex-direction:column;align-items:flex-start;}
+    .pg-title{font-size:17px;}
+    .perf-card,.tools-card{padding:14px 16px;}
+    .bulk-bar{flex-wrap:wrap;}
+  }
+  @media(max-width:400px){
+    .perf-grid{grid-template-columns:1fr;}
+  }
+</style>
+
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard.index') }}">Homepage</a>
+  <span class="sep">›</span>
+  <span>Orders</span>
+  <span class="sep">›</span>
+  <span class="cur">Reviews</span>
+</div>
+
+<div class="pg-title">Reviews Management</div>
+
+<!-- ALERT -->
+<div class="alert-banner" id="alertBanner">
+  <span>⚠️ You have <a href="#">41 products that need attention</a></span>
+  <button class="alert-close" onclick="document.getElementById('alertBanner').style.display='none'">✕</button>
+</div>
+
+<!-- PERFORMANCE OVERVIEW -->
+<div class="perf-card">
+  <div class="perf-title">Performance Overview</div>
+  <div class="perf-grid">
+    <!-- To be Reviewed -->
+    <div class="perf-item">
+      <div class="perf-item-title">To be Reviewed</div>
+      <div class="perf-big">166</div>
+      <div class="perf-sub">New today: <b>2</b></div>
+      <div class="perf-sub">Expire today: <b>0</b></div>
+    </div>
+    <!-- Pending Reply -->
+    <div class="perf-item">
+      <div class="perf-item-title">Pending Reply to Reviews</div>
+      <div class="perf-check">✅ Well done, all reviews have already been replied</div>
+      <div class="perf-sub">New today: <b>0</b></div>
+      <div class="perf-sub">Expire today: <b>0</b></div>
+    </div>
+    <!-- Review Coverage -->
+    <div class="perf-item">
+      <div class="perf-item-title">Product with Review Coverage <span style="font-size:11px;color:#aaa;">ⓘ</span></div>
+      <div class="perf-big" style="color:#f85606;">--%</div>
+      <div class="perf-bar-wrap">
+        <div class="perf-bar"><div class="perf-bar-fill" style="width:0%"></div></div>
+        <div class="perf-target">Target Rate <b>92.0%</b></div>
+      </div>
+    </div>
+    <!-- Positive Seller Rating -->
+    <div class="perf-item">
+      <div class="perf-item-title">Positive Seller Rating <span style="font-size:11px;color:#aaa;">ⓘ</span></div>
+      <div class="perf-big green">92.0%</div>
+      <div class="perf-bar-wrap">
+        <div class="perf-bar"><div class="perf-bar-fill" style="width:92%"></div></div>
+        <div class="perf-target">Target Rate <b>92.0%</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLS -->
+<div class="tools-card">
+  <div class="tools-title">Tools</div>
+  <div class="tools-sub">Useful tools to help you manage and increase reviews for your store.</div>
+  <div class="tools-grid">
+    <div class="tool-item">
+      <div class="tool-item-title"><span class="tool-ico blue">💬</span> Quick Reply</div>
+      <div class="tool-item-desc">Quick reply to your reviews</div>
+    </div>
+    <div class="tool-item">
+      <div class="tool-item-title"><span class="tool-ico blue">📊</span> Review Analysis Center</div>
+      <div class="tool-item-desc">Know your reviews performance better</div>
+    </div>
+    <div class="tool-item">
+      <div class="tool-item-title"><span class="tool-ico orange">⬆️</span> External Review</div>
+      <div class="tool-item-desc">Manage imported reviews to your store</div>
+    </div>
+    <div class="tool-item">
+      <div class="tool-item-title"><span class="tool-ico yellow">❓</span> Customer Question</div>
+      <div class="tool-item-desc">Check and answer the questions from customers</div>
+    </div>
+    <div class="tool-item">
+      <div class="tool-item-title"><span class="tool-ico purple">💜</span> More Comments</div>
+      <div class="tool-item-desc">Implement additional reviews to boost conversion rate</div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW DETAIL TABS -->
+<div class="rev-tabs">
+  <div class="rev-tab active" onclick="switchRevTab(this,'detail')">Product's Review Detail</div>
+  <div class="rev-tab" onclick="switchRevTab(this,'tobereviewed')">To be Reviewed</div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="rev-panel active" id="revpanel-detail">
+  <!-- FILTERS -->
+  <div class="filter-section">
+    <div class="filter-row1">
+      <span class="filter-label-bold">Status</span>
+      <button class="filter-chip active" onclick="toggleChip(this)">Replied</button>
+      <button class="filter-chip" onclick="toggleChip(this)">No Reply</button>
+      <button class="btn-reset-sm" style="margin-left:auto;" onclick="resetRevFilters()">Reset</button>
+    </div>
+    <div class="filter-row2">
+      <span class="filter-label-bold">Content</span>
+      <button class="filter-chip" onclick="toggleChip(this)">With Content</button>
+      <button class="filter-chip" onclick="toggleChip(this)">With image or video</button>
+    </div>
+    <div class="filter-row2">
+      <span class="filter-label-bold">Overall Rating</span>
+      <button class="filter-star" onclick="toggleChip(this)">1 star</button>
+      <button class="filter-star" onclick="toggleChip(this)">2 star</button>
+      <button class="filter-star" onclick="toggleChip(this)">3 star</button>
+      <button class="filter-star" onclick="toggleChip(this)">4 star</button>
+      <button class="filter-star" onclick="toggleChip(this)">5 star</button>
+    </div>
+    <div class="filter-row3" id="extFilters">
+      <select class="filter-select-sm"><option value="">Product Quality</option><option>1 Star</option><option>2 Star</option><option>3 Star</option><option>4 Star</option><option>5 Star</option></select>
+      <select class="filter-select-sm"><option value="">Shipping Service</option><option>1 Star</option><option>2 Star</option><option>3 Star</option><option>4 Star</option><option>5 Star</option></select>
+      <select class="filter-select-sm"><option value="">Seller Service</option><option>1 Star</option><option>2 Star</option><option>3 Star</option><option>4 Star</option><option>5 Star</option></select>
+      <div class="filter-search-wrap">
+        <input type="text" class="filter-input-sm" placeholder="Product ID">
+        <button class="filter-search-ico">🔍</button>
+      </div>
+      <div class="filter-search-wrap">
+        <input type="text" class="filter-input-sm" placeholder="Order ID">
+        <button class="filter-search-ico">🔍</button>
+      </div>
+    </div>
+    <div class="filter-row3" style="margin-top:8px;">
+      <div class="filter-search-wrap">
+        <input type="text" class="filter-input-sm" placeholder="Buyer Name">
+        <button class="filter-search-ico">🔍</button>
+      </div>
+      <input type="date" class="filter-input-sm" placeholder="Start Date">
+      <input type="date" class="filter-input-sm" placeholder="End Date">
+      <button class="show-more-btn" onclick="toggleExtFilters()">Show Less ▲</button>
+    </div>
+  </div>
+
+  <!-- BULK BAR -->
+  <div class="bulk-bar">
+    <input type="checkbox" class="bulk-check" onclick="toggleSelectAll(this)">
+    <span class="bulk-count" id="selectedCount">0 Selected</span>
+    <button class="btn-bulk" id="btnBulkReply">Bulk Reply(0)</button>
+  </div>
+
+  <!-- REVIEW LIST -->
+  <div class="review-list" id="reviewList">
+    {% set reviews = [
+      ('685544145304127','Glen Pereira','Thanks for your product.','12 Mar 2026','12 Mar 2026',5,5,4,4,'The VGR 937 Beard Trimmer and Hair...','539997018',False),
+      ('684681421282598','01911547014 Sohag','Great quality trimmer, works perfectly!','11 Mar 2026','11 Mar 2026',5,5,5,5,'Vintage T9 Professional Cordless...','538821044',True),
+      ('684700811037018','Md. Rahman','Fast delivery. Good product.','10 Mar 2026','10 Mar 2026',4,4,4,5,'Men\'s Kemei KM 1113 Professional...','537654321',False),
+      ('685514952425758','Farhan Ahmed','Excellent! Very happy with purchase.','09 Mar 2026','09 Mar 2026',5,5,5,5,'HTC AT-522 Men\'s Hair & Beard...','536543210',True),
+    ] %}
+    {% for order_no, reviewer, text, created, modified, overall, pq, ss, srv, prod_name, prod_id, replied in reviews %}
+    <div class="review-item">
+      <div class="review-order-row">
+        <div class="review-order-num">
+          <input type="checkbox" class="bulk-check rev-check" onchange="updateBulkCount()">
+          Order: <a href="#">{{ order_no }}</a>
+          <span class="copy-ico" onclick="copyText('{{ order_no }}')">📋</span>
+        </div>
+        <div class="reviewer-info">
+          <div class="reviewer-ava">👤</div>
+          <span>{{ reviewer }}</span>
+          <span style="font-size:13px;color:#aaa;">💬</span>
+        </div>
+      </div>
+      <div class="review-body">
+        <!-- CONTENT -->
+        <div class="review-content">
+          <div class="review-main-label">Main Review:</div>
+          <div class="review-text">{{ text }}</div>
+          <div class="review-date">Created: {{ created }}</div>
+          <div class="review-date">Modified: {{ modified }}</div>
+        </div>
+        <!-- RATING -->
+        <div class="review-rating">
+          <div class="rating-row"><b>Overall Rating:</b></div>
+          <div class="rating-row">
+            <span class="stars">{% for i in range(overall) %}★{% endfor %}{% for i in range(5-overall) %}☆{% endfor %}</span>
+          </div>
+          <div class="rating-row" style="margin-top:4px;">Product Quality:
+            <span class="stars" style="font-size:11px;">{% for i in range(pq) %}★{% endfor %}{% for i in range(5-pq) %}☆{% endfor %}</span>
+          </div>
+          <div class="rating-row">Shipping Service:
+            <span class="stars" style="font-size:11px;">{% for i in range(ss) %}★{% endfor %}{% for i in range(5-ss) %}☆{% endfor %}</span>
+          </div>
+          <div class="rating-row">Seller Service:
+            <span class="stars" style="font-size:11px;">{% for i in range(srv) %}★{% endfor %}{% for i in range(5-srv) %}☆{% endfor %}</span>
+          </div>
+        </div>
+        <!-- PRODUCT -->
+        <div class="review-product">
+          <div class="prod-card">
+            <div class="prod-img">✂️</div>
+            <div>
+              <div class="prod-name">{{ prod_name }}</div>
+              <div class="prod-id">ID: {{ prod_id }} <span class="copy-ico">📋</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- ACTION -->
+        <div class="review-action">
+          {% if replied %}
+            <span class="replied-badge">✓ Replied</span>
+          {% else %}
+            <button class="btn-reply" onclick="replyReview(this)">Reply</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- TO BE REVIEWED PANEL -->
+<div class="rev-panel" id="revpanel-tobereviewed">
+  <div style="background:white;border-radius:0 0 12px 12px;padding:40px;text-align:center;color:#aaa;font-size:14px;">
+    📝 To be Reviewed — No pending reviews
+  </div>
+</div>
+
+<script>
+function switchRevTab(el,id){
+  document.querySelectorAll('.rev-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.rev-panel').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('revpanel-'+id).classList.add('active');
+}
+function toggleChip(el){el.classList.toggle('active');}
+function resetRevFilters(){
+  document.querySelectorAll('.filter-chip,.filter-star').forEach(function(c){c.classList.remove('active');});
+  document.querySelectorAll('.filter-select-sm').forEach(function(s){s.value='';});
+  document.querySelectorAll('.filter-input-sm').forEach(function(i){i.value='';});
+}
+var extVisible=true;
+function toggleExtFilters(){
+  extVisible=!extVisible;
+  document.getElementById('extFilters').style.display=extVisible?'flex':'none';
+  document.querySelector('.show-more-btn').textContent=extVisible?'Show Less ▲':'Show More ▼';
+}
+function updateBulkCount(){
+  var n=document.querySelectorAll('.rev-check:checked').length;
+  document.getElementById('selectedCount').textContent=n+' Selected';
+  var btn=document.getElementById('btnBulkReply');
+  btn.textContent='Bulk Reply('+n+')';
+  btn.classList.toggle('active',n>0);
+}
+function toggleSelectAll(cb){
+  document.querySelectorAll('.rev-check').forEach(function(c){c.checked=cb.checked;});
+  updateBulkCount();
+}
+function replyReview(btn){
+  var text=prompt('Write your reply:');
+  if(text){
+    btn.outerHTML='<span class="replied-badge">✓ Replied</span>';
+  }
+}
+function copyText(txt){
+  navigator.clipboard.writeText(txt).then(function(){
+    var t=document.createElement('div');
+    t.textContent='Copied!';
+    t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:8px 18px;border-radius:8px;font-size:13px;z-index:9999;';
+    document.body.appendChild(t);
+    setTimeout(function(){t.remove();},1500);
+  });
+}
+</script>
+{% endblock %}

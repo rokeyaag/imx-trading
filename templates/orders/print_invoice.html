@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Invoice - {{ order.order_number }}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',Arial,sans-serif;background:#fff;padding:20px;color:#1F2937;}
+.invoice{width:600px;margin:0 auto;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;}
+.inv-header{background:#F05322;color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;}
+.inv-header h1{font-size:22px;font-weight:900;}
+.inv-header span{font-size:13px;opacity:0.9;}
+.inv-body{padding:24px;}
+.inv-row{display:flex;justify-content:space-between;margin-bottom:20px;}
+.inv-box h3{font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;margin-bottom:6px;}
+.inv-box p{font-size:13px;font-weight:600;color:#1F2937;line-height:1.6;}
+.inv-table{width:100%;border-collapse:collapse;margin:16px 0;}
+.inv-table th{background:#F9FAFB;padding:10px 12px;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;text-align:left;border-bottom:2px solid #E5E7EB;}
+.inv-table td{padding:12px;font-size:13px;color:#1F2937;border-bottom:1px solid #F0F0F0;}
+.inv-total{background:#FEF3EC;border-radius:8px;padding:14px 16px;margin-top:12px;}
+.inv-total-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;}
+.inv-total-row.final{font-size:16px;font-weight:800;color:#F05322;border-top:1px solid #F05322;padding-top:8px;margin-top:6px;}
+.inv-footer{background:#F9FAFB;padding:14px 24px;text-align:center;font-size:11px;color:#9CA3AF;border-top:1px solid #E5E7EB;}
+@media print{body{padding:0;}.no-print{display:none;}.invoice{border:1px solid #ccc;}}
+</style>
+</head>
+<body>
+<div class="no-print" style="margin-bottom:16px;display:flex;gap:10px;">
+  <button onclick="window.print()" style="background:#F05322;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;">🖨️ Print Invoice</button>
+  <button onclick="window.close()" style="background:#fff;border:1.5px solid #E5E7EB;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;">✕ Close</button>
+</div>
+<div class="invoice">
+  <div class="inv-header">
+    <div>
+      <h1>IMX Trading</h1>
+      <span>Seller Center • Tax Invoice</span>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:18px;font-weight:800;">INVOICE</div>
+      <div style="font-size:13px;opacity:0.9;">#{{ order.order_number }}</div>
+    </div>
+  </div>
+  <div class="inv-body">
+    <div class="inv-row">
+      <div class="inv-box">
+        <h3>From</h3>
+        <p>IMX Trading<br>Seller Center<br>Bangladesh</p>
+      </div>
+      <div class="inv-box" style="text-align:right;">
+        <h3>Bill To</h3>
+        <p>{{ order.customer_name }}<br>{{ order.customer_phone or '' }}<br>Bangladesh</p>
+      </div>
+    </div>
+    <div class="inv-row">
+      <div class="inv-box">
+        <h3>Invoice Date</h3>
+        <p>{{ order.created_at.strftime('%d %B %Y') if order.created_at else 'N/A' }}</p>
+      </div>
+      <div class="inv-box" style="text-align:right;">
+        <h3>Payment Method</h3>
+        <p>{{ order.payment_method }}</p>
+      </div>
+    </div>
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>SKU</th>
+          <th style="text-align:center;">Qty</th>
+          <th style="text-align:right;">Unit Price</th>
+          <th style="text-align:right;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ order.product_name }}</td>
+          <td style="color:#9CA3AF;">{{ order.product_sku or 'N/A' }}</td>
+          <td style="text-align:center;">{{ order.quantity }}</td>
+          <td style="text-align:right;">৳{{ "%.0f"|format(order.original_price or order.total) }}</td>
+          <td style="text-align:right;font-weight:700;">৳{{ "%.0f"|format(order.total) }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="inv-total">
+      <div class="inv-total-row"><span>Subtotal</span><span>৳{{ "%.0f"|format(order.total) }}</span></div>
+      <div class="inv-total-row"><span>Delivery ({{ order.delivery or 'Standard' }})</span><span>৳0</span></div>
+      <div class="inv-total-row final"><span>Total Amount</span><span>৳{{ "%.0f"|format(order.total) }}</span></div>
+    </div>
+  </div>
+  <div class="inv-footer">Thank you for shopping with IMX Trading! • Tracking: {{ order.tracking_number or 'N/A' }}</div>
+</div>
+</body>
+</html>

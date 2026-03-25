@@ -1,0 +1,127 @@
+﻿{% extends "base_auth.html" %}
+{% block title %}Register - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;min-height:100vh;background:#fff;}
+  .nav{background:white;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 1px 6px rgba(0,0,0,0.08);position:fixed;top:0;left:0;right:0;z-index:999;}
+  .nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+  .nav-logo-box{width:34px;height:34px;background:#f85606;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .nav-logo-txt .t{font-size:13px;font-weight:800;color:#f85606;}
+  .nav-logo-txt .s{font-size:10px;color:#999;}
+  .nav-r{display:flex;align-items:center;gap:12px;}
+  .nav-r .flag,.nav-r .lang{font-size:12px;color:#555;cursor:pointer;}
+  .nav-r .help{font-size:12px;color:#333;border:1px solid #ddd;padding:5px 12px;border-radius:16px;background:white;cursor:pointer;}
+  .hero{margin-top:56px;min-height:calc(100vh - 56px);background:linear-gradient(120deg,#f85606 0%,#e04400 55%,#cc3d00 100%);display:flex;align-items:stretch;position:relative;overflow:hidden;}
+  .hero::after{content:'';position:absolute;width:600px;height:600px;background:rgba(255,255,255,0.05);border-radius:50%;bottom:-200px;left:20%;pointer-events:none;}
+  .hero-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:50px 0 0 60px;position:relative;z-index:2;}
+  .hero-left h1{font-size:52px;font-weight:900;color:white;line-height:1.08;letter-spacing:-1px;margin-bottom:16px;}
+  .hero-left p{font-size:14px;font-weight:600;color:rgba(255,255,255,0.85);max-width:280px;line-height:1.7;}
+  .hero-art{position:absolute;bottom:0;left:36%;transform:translateX(-50%);font-size:160px;line-height:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,0.2));animation:bob 4s ease-in-out infinite;z-index:1;pointer-events:none;}
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-16px);}}
+  .hero-right{width:460px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:30px 30px 30px 10px;z-index:2;}
+  .card{background:white;border-radius:12px;padding:26px 24px;width:100%;box-shadow:0 20px 70px rgba(0,0,0,0.2);}
+  .card h2{font-size:18px;font-weight:800;color:#111;margin-bottom:4px;}
+  .card .sub{font-size:12px;color:#999;margin-bottom:14px;}
+  .step-badges{display:flex;gap:7px;margin-bottom:16px;}
+  .badge{flex:1;text-align:center;padding:7px 4px;border-radius:8px;font-size:11px;font-weight:700;background:#f5f5f5;color:#bbb;border:1.5px solid #eee;}
+  .badge.active{background:#fff5f0;color:#f85606;border-color:#f85606;}
+  .inp{width:100%;padding:11px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;color:#333;outline:none;margin-bottom:11px;background:#fafafa;font-family:'Nunito',sans-serif;transition:border-color 0.2s;}
+  .inp:focus{border-color:#f85606;background:white;}
+  .inp::placeholder{color:#bbb;}
+  .pw{position:relative;margin-bottom:11px;}
+  .pw .inp{margin-bottom:0;padding-right:40px;}
+  .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#aaa;font-size:16px;}
+  .eye:hover{color:#f85606;}
+  .btn{width:100%;padding:13px;background:#f85606;color:white;border:none;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:background 0.2s;margin-top:4px;}
+  .btn:hover{background:#e04400;}
+  .btn:active{transform:scale(0.99);}
+  .terms{font-size:11px;color:#aaa;margin-top:11px;line-height:1.6;text-align:center;}
+  .terms a{color:#f85606;text-decoration:none;}
+  .clogin{text-align:center;margin-top:11px;padding-top:11px;border-top:1px solid #f0f0f0;font-size:12px;color:#888;}
+  .clogin a{color:#f85606;font-weight:800;text-decoration:none;}
+  .alert{padding:9px 12px;border-radius:7px;font-size:12px;margin-bottom:11px;}
+  .alert-danger,.alert-error{background:#fff0f0;color:#c00;border:1px solid #fcc;}
+  .alert-success{background:#f0fff4;color:#080;border:1px solid #cfc;}
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    .nav{padding:0 14px;}
+    .nav-r .flag,.nav-r .lang{display:none;}
+    .hero{flex-direction:column;min-height:auto;}
+    .hero-left{flex:none;padding:36px 20px 20px;text-align:center;}
+    .hero-left h1{font-size:34px;letter-spacing:-0.5px;}
+    .hero-left p{font-size:13px;max-width:100%;}
+    .hero-art{display:none;}
+    .hero-right{width:100%;padding:0 16px 36px;}
+    .card{border-radius:10px;padding:20px 16px;}
+    .step-badges{gap:5px;}
+    .badge{font-size:10px;padding:6px 3px;}
+  }
+  @media(max-width:400px){
+    .hero-left h1{font-size:28px;}
+    .nav-r .help{padding:4px 10px;font-size:11px;}
+  }
+</style>
+
+<nav class="nav">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-box">&#128722;</div>
+    <div class="nav-logo-txt"><div class="t">IMX Trading</div><div class="s">Seller Center</div></div>
+  </a>
+  <div class="nav-r">
+    <span class="flag">&#127472;&#127465; Bangladesh &#9660;</span>
+    <span class="lang">English &#9660;</span>
+    <button class="help">&#128172; Need Help</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-left">
+    <h1>Start Selling<br>With IMX<br>Today!</h1>
+    <p>Join thousands of sellers and grow your business with IMX Trading across Bangladesh!</p>
+  </div>
+  <div class="hero-art">&#127968;</div>
+  <div class="hero-right">
+    <div class="card">
+      <h2>Create Seller Account</h2>
+      <p class="sub">Fill in your details to get started</p>
+      <div class="step-badges">
+        <div class="badge active">1. Account Info</div>
+        <div class="badge">2. Business Info</div>
+        <div class="badge">3. Verify</div>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      <form method="POST" action="{{ url_for('auth_bp.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="inp" type="text" name="username" placeholder="Username" required>
+        <input class="inp" type="email" name="email" placeholder="Email Address" required>
+        <input class="inp" type="tel" name="phone" placeholder="Mobile Number (e.g. 01XXXXXXXXX)">
+        <div class="pw">
+          <input class="inp" type="password" name="password" id="password" placeholder="Password (min 8 characters)" required>
+          <button type="button" class="eye" onclick="togglePass('password','ei1')"><i class="fas fa-eye" id="ei1"></i></button>
+        </div>
+        <div class="pw">
+          <input class="inp" type="password" name="confirm_password" id="cpassword" placeholder="Confirm Password" required>
+          <button type="button" class="eye" onclick="togglePass('cpassword','ei2')"><i class="fas fa-eye" id="ei2"></i></button>
+        </div>
+        <button type="submit" class="btn">Create Account</button>
+      </form>
+      <p class="terms">By creating an account, you agree to our <a href="#">Terms &amp; Conditions</a> and <a href="#">Privacy Policy</a></p>
+      <div class="clogin">Already have an account? <a href="{{ url_for('auth_bp.login') }}">Login here</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePass(id,iconId){
+  var p=document.getElementById(id),e=document.getElementById(iconId);
+  if(p.type==='password'){p.type='text';e.className='fas fa-eye-slash';}
+  else{p.type='password';e.className='fas fa-eye';}
+}
+</script>
+{% endblock %}

@@ -1,0 +1,210 @@
+﻿ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AWB - {{ order.order_number }}</title>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#fff;font-family:Arial,sans-serif;font-size:11px;}
+.page-wrap{width:148mm;margin:0 auto;padding:4mm;}
+
+/* Top bar buttons - hidden on print */
+.no-print{display:flex;gap:8px;justify-content:center;padding:10px;background:#f5f5f5;border-bottom:1px solid #ddd;}
+.no-print button{padding:8px 20px;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif;}
+.btn-print-top{background:#F05322;color:#fff;}
+.btn-close-top{background:#6B7280;color:#fff;}
+
+.awb-label{border:1px solid #000;margin-bottom:6mm;page-break-inside:avoid;}
+
+/* Top barcode section */
+.awb-top{padding:3mm 3mm 2mm;border-bottom:1px solid #000;}
+.awb-top-row{display:flex;justify-content:space-between;align-items:center;font-size:9px;margin-bottom:2mm;}
+.awb-barcode-wrap{text-align:center;}
+.awb-barcode-wrap svg{width:100%;max-height:18mm;}
+.awb-tracking-num{text-align:center;font-size:11px;font-weight:700;letter-spacing:1px;margin-top:1mm;}
+
+/* Zone badge */
+.awb-zone{background:#000;color:#fff;text-align:center;font-size:13px;font-weight:900;padding:2mm;letter-spacing:1px;border-bottom:1px solid #000;}
+
+/* Main info section */
+.awb-main{display:grid;grid-template-columns:28mm 1fr;border-bottom:1px solid #000;}
+.awb-logo-side{border-right:1px solid #000;padding:2mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2mm;}
+.awb-logo{font-size:13px;font-weight:900;text-align:center;line-height:1.2;}
+.awb-logo.daraz{font-size:11px;}
+.awb-qr{width:22mm;height:22mm;}
+.awb-right-side{padding:2mm;}
+.awb-info-grid{display:grid;grid-template-columns:1fr auto;gap:1mm;margin-bottom:2mm;}
+.awb-order-id{font-size:10px;font-weight:700;}
+.awb-weight{font-size:10px;font-weight:700;text-align:right;}
+.awb-cod-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1mm;}
+.awb-cod-label{font-size:9px;color:#555;}
+.awb-cod-val{font-size:13px;font-weight:900;border:1px solid #000;padding:0 3mm;}
+.awb-std-row{display:flex;gap:4mm;font-size:9px;font-weight:700;}
+.awb-std-label{color:#555;}
+
+/* Recipient */
+.awb-recipient{padding:2mm;border-bottom:1px solid #000;}
+.awb-recipient-title{font-size:9px;font-weight:700;margin-bottom:1mm;}
+.awb-recipient-name{font-size:12px;font-weight:900;margin-bottom:1mm;}
+.awb-recipient-addr{font-size:9px;line-height:1.4;margin-bottom:1mm;}
+.awb-l3l4{display:flex;gap:8mm;font-size:9px;font-weight:700;margin-bottom:1mm;}
+.awb-phone{font-size:10px;font-weight:900;}
+
+/* Shipper */
+.awb-shipper{display:grid;grid-template-columns:1fr auto;padding:2mm;border-bottom:1px solid #000;gap:2mm;}
+.awb-shipper-info{font-size:9px;line-height:1.5;}
+.awb-shipper-label{font-size:8px;color:#555;}
+.awb-shipper-name{font-size:10px;font-weight:700;}
+.awb-item-qty{text-align:right;}
+.awb-item-qty-label{font-size:8px;color:#555;}
+.awb-item-qty-val{font-size:11px;font-weight:900;text-align:right;}
+.awb-oc-date{font-size:9px;text-align:right;margin-top:2mm;}
+.awb-oc-label{font-size:8px;color:#555;}
+
+/* Bottom marketplace row */
+.awb-bottom{display:grid;grid-template-columns:1fr 1fr;border-top:none;}
+.awb-bottom-cell{padding:1mm 2mm;font-size:9px;text-align:center;border-top:1px solid #000;}
+.awb-bottom-cell:first-child{border-right:1px solid #000;}
+
+@media print{
+  .no-print{display:none!important;}
+  body{margin:0;}
+  .page-wrap{width:148mm;padding:2mm;}
+  .awb-label{page-break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <button class="btn-print-top" onclick="window.print()">🖨️ Print</button>
+  <button class="btn-close-top" onclick="window.close()">✕ Close</button>
+</div>
+
+<div class="page-wrap">
+  <div class="awb-label">
+
+    <!-- Top: Marketplace row -->
+    <div class="awb-bottom">
+      <div class="awb-bottom-cell">Sales_order</div>
+      <div class="awb-bottom-cell">marketplace</div>
+    </div>
+
+    <!-- Barcode -->
+    <div class="awb-top">
+      <div class="awb-barcode-wrap">
+        <svg id="barcode"></svg>
+      </div>
+      <div class="awb-tracking-num">Tracking Number: {{ order.tracking_number or order.order_number }}</div>
+    </div>
+
+    <!-- Zone Badge -->
+    <div class="awb-zone">
+      {% if order.delivery %}
+        {{ order.delivery|upper }}
+      {% else %}
+        STANDARD
+      {% endif %}
+    </div>
+
+    <!-- Main Info -->
+    <div class="awb-main">
+      <!-- Left: Logo + QR -->
+      <div class="awb-logo-side">
+        <div class="awb-logo">IMX<br>TRADING<br><span style="font-size:8px;font-weight:700;">01908987817</span></div>
+        <div class="awb-qr" id="qrcode"></div>
+      </div>
+      <!-- Right: Order info -->
+      <div class="awb-right-side">
+        <div class="awb-info-grid">
+          <div class="awb-order-id">{{ order.order_number }}</div>
+          <div class="awb-weight">{{ "%.3f"|format(order.weight or 0.353) }} KG</div>
+        </div>
+        <div class="awb-cod-row">
+          <span class="awb-cod-label">
+            {% if order.payment_method and order.payment_method != 'COD' %}
+              Non-COD
+            {% else %}
+              COD
+            {% endif %}
+          </span>
+          <span class="awb-cod-val">
+            {% if order.payment_method and order.payment_method != 'COD' %}
+              0.00
+            {% else %}
+              {{ "%.2f"|format(order.total) }}
+            {% endif %}
+          </span>
+        </div>
+        <div class="awb-std-row">
+          <span class="awb-std-label">STANDARD</span>
+          <span>STANDARD D</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipient -->
+    <div class="awb-recipient">
+      <div class="awb-recipient-title">Recipient</div>
+      <div class="awb-recipient-name">{{ order.customer_name or 'N/A' }}</div>
+      <div class="awb-recipient-addr">{{ order.customer_address or 'Address not provided' }}</div>
+      <div class="awb-l3l4">
+        <span>L3: {{ order.customer_city or 'N/A' }}</span>
+        <span>L4: {{ order.customer_area or 'N/A' }}</span>
+      </div>
+      <div class="awb-phone">Phone: {{ order.customer_phone or 'N/A' }}</div>
+    </div>
+
+    <!-- Shipper -->
+    <div class="awb-shipper">
+      <div class="awb-shipper-info">
+        <div class="awb-shipper-label">Shipper Name</div>
+        <div class="awb-shipper-name">IMX TRADING</div>
+        <div>Phone: 01908987817</div>
+        <div>Uttar Salna, Bashemur Krishi-1747,</div>
+        <div>Gazipur Sadar, Gazipur, Dhaka,</div>
+        <div>Gazipur Porabar</div>
+      </div>
+      <div class="awb-item-qty">
+        <div class="awb-item-qty-label">Item Qty:</div>
+        <div class="awb-item-qty-val">{{ order.quantity or 1 }}</div>
+        <div class="awb-oc-date">
+          <div class="awb-oc-label">OC:</div>
+          <div>{{ order.created_at.strftime('%d %b %Y') if order.created_at else 'N/A' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: order number / zone -->
+    <div class="awb-bottom">
+      <div class="awb-bottom-cell" style="font-weight:700;">{{ order.order_number }}</div>
+      <div class="awb-bottom-cell" style="font-weight:700;">{{ order.delivery or 'Standard' }}</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+JsBarcode("#barcode", "{{ order.tracking_number or order.order_number }}", {
+  format: "CODE128",
+  width: 2,
+  height: 60,
+  displayValue: false,
+  margin: 2
+});
+
+new QRCode(document.getElementById("qrcode"), {
+  text: "{{ order.order_number }}|{{ order.tracking_number or '' }}|{{ order.customer_phone or '' }}",
+  width: 84,
+  height: 84,
+  colorDark: "#000000",
+  colorLight: "#ffffff",
+  correctLevel: QRCode.CorrectLevel.M
+});
+
+window.onload = function(){ window.print(); };
+</script>
+</body>
+</html>

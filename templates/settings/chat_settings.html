@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}Chat Settings – IMX Trading{% endblock %}
+{% block content %}
+<style>
+.bc{font-size:12px;color:#999;margin-bottom:6px;}
+.bc b{color:#333;font-weight:700;}
+.page-title{font-size:20px;font-weight:800;color:#1a1a1a;margin-bottom:4px;}
+.info-banner{display:flex;align-items:center;justify-content:space-between;background:#f0f6ff;border:1px solid #d0e4ff;border-radius:8px;padding:11px 16px;margin-bottom:18px;gap:10px;}
+.info-banner-left{display:flex;align-items:center;gap:10px;font-size:13px;color:#1a56db;}
+.info-banner-left i{font-size:16px;}
+.send-fb{color:#f85606;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}
+.send-fb:hover{text-decoration:underline;}
+.chat-tabs{display:flex;border-bottom:2px solid #f0f0f0;margin-bottom:20px;overflow-x:auto;gap:0;}
+.ctab{padding:10px 18px;font-size:13px;font-weight:700;color:#777;cursor:pointer;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;}
+.ctab.active{color:#f85606;border-bottom-color:#f85606;}
+.section-card{background:#fff;border-radius:12px;border:1px solid #f0f0f0;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.04);margin-bottom:16px;}
+.section-title{font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:16px;}
+.time-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;}
+.time-row:last-child{border-bottom:none;}
+.time-label{font-size:13px;font-weight:700;color:#333;min-width:100px;}
+.time-inp{padding:7px 10px;border:1px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;width:120px;}
+.time-inp:focus{border-color:#f85606;}
+.time-sep{color:#999;font-size:13px;}
+.edit-btn{color:#1677ff;font-size:16px;cursor:pointer;background:none;border:none;padding:0;margin-left:6px;}
+.toggle-row{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f5f5f5;gap:16px;}
+.toggle-row:last-of-type{border-bottom:none;}
+.toggle-info{flex:1;}
+.toggle-label{font-size:14px;font-weight:800;color:#1a1a1a;margin-bottom:3px;}
+.toggle-sub{font-size:12px;color:#888;line-height:1.5;}
+.toggle-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.toggle-wrap{position:relative;display:inline-block;width:44px;height:24px;}
+.toggle-wrap input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#ddd;border-radius:24px;transition:.2s;}
+.toggle-slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked+.toggle-slider{background:#f85606;}
+input:checked+.toggle-slider:before{transform:translateX(20px);}
+.admin-email-tag{font-size:12px;color:#555;font-weight:600;}
+.capacity-table{width:100%;border-collapse:collapse;margin-top:12px;}
+.capacity-table th{padding:10px 14px;text-align:left;font-size:12px;font-weight:800;color:#555;border-bottom:1px solid #f0f0f0;background:#fafafa;}
+.capacity-table td{padding:12px 14px;font-size:13px;color:#333;border-bottom:1px solid #f7f7f7;vertical-align:middle;}
+.capacity-table tbody tr:hover td{background:#fffaf8;}
+.admin-badge{display:inline-block;font-size:10px;font-weight:700;background:#fff5f0;color:#f85606;border:1px solid #ffd0b8;border-radius:4px;padding:2px 6px;margin-left:4px;}
+.not-conf{color:#999;font-size:12px;}
+.remove-lnk{color:#f85606;font-weight:700;font-size:12px;cursor:pointer;}
+.remove-lnk:hover{text-decoration:underline;}
+.cap-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:10px;}
+.cap-toolbar-left{display:flex;align-items:center;gap:8px;font-size:12px;color:#999;}
+.btn-disabled{padding:5px 12px;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:6px;font-size:12px;color:#bbb;cursor:not-allowed;}
+.cap-toolbar-right{display:flex;align-items:center;gap:8px;}
+.cap-inp{padding:7px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;font-family:inherit;outline:none;min-width:180px;}
+.cap-inp:focus{border-color:#f85606;}
+.btn-add-user{padding:7px 16px;background:#f85606;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-add-user:hover{background:#e04400;}
+.btn-save-bottom{padding:9px 22px;background:#f85606;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:16px;}
+.btn-save-bottom:hover{background:#e04400;}
+/* Quick Reply */
+.qr-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.qr-item{display:flex;align-items:center;gap:8px;}
+.qr-inp{flex:1;padding:8px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;}
+.qr-inp:focus{border-color:#f85606;}
+.qr-del{color:#dc2626;background:none;border:none;font-size:16px;cursor:pointer;padding:0;}
+.btn-add-qr{padding:7px 14px;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:#555;}
+.btn-add-qr:hover{background:#eee;}
+/* Auto reply */
+.ar-textarea{width:100%;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;min-height:100px;resize:vertical;outline:none;}
+.ar-textarea:focus{border-color:#f85606;}
+/* Notification */
+.notif-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f5f5f5;}
+.notif-row:last-child{border-bottom:none;}
+.notif-label{font-size:13px;font-weight:700;color:#333;}
+.notif-sub{font-size:11px;color:#aaa;margin-top:2px;}
+</style>
+
+<div class="bc">Home &gt; Setting &gt; <b>Chat Settings</b></div>
+
+<div class="info-banner">
+  <div class="info-banner-left">
+    <i class="fas fa-info-square" style="color:#1a56db;"></i>
+    <span>Welcome to the new chat settings! You can now send your feedback here</span>
+  </div>
+  <span class="send-fb">Send Feedback</span>
+</div>
+
+<div class="chat-tabs">
+  <a href="?tab=user_management" class="ctab {% if active_tab=='user_management' %}active{% endif %}">User Management</a>
+  <a href="?tab=quick_reply"     class="ctab {% if active_tab=='quick_reply' %}active{% endif %}">Quick Reply</a>
+  <a href="?tab=auto_reply"      class="ctab {% if active_tab=='auto_reply' %}active{% endif %}">Auto Reply</a>
+  <a href="?tab=notification"    class="ctab {% if active_tab=='notification' %}active{% endif %}">Notification</a>
+  <a href="?tab=keyword_tag"     class="ctab {% if active_tab=='keyword_tag' %}active{% endif %}">Keyword Tag</a>
+  <a href="?tab=blacklist"       class="ctab {% if active_tab=='blacklist' %}active{% endif %}">Blacklist Keywords</a>
+  <a href="?tab=agent_status"    class="ctab {% if active_tab=='agent_status' %}active{% endif %}">Agent Status</a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}" style="margin-bottom:12px;">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<form method="POST">
+  <input type="hidden" name="tab" value="{{ active_tab }}">
+
+  <!-- ── USER MANAGEMENT TAB ───────────────────────── -->
+  {% if active_tab == 'user_management' %}
+
+  <div class="section-card">
+    <div class="section-title">Working Hours</div>
+    <div class="time-row">
+      <span class="time-label">On Weekday</span>
+      <input class="time-inp" type="time" name="weekday_from" value="{{ cs.weekday_from }}">
+      <span class="time-sep">-</span>
+      <input class="time-inp" type="time" name="weekday_to" value="{{ cs.weekday_to }}">
+      <button type="button" class="edit-btn"><i class="fas fa-pencil-alt"></i></button>
+    </div>
+    <div class="time-row">
+      <span class="time-label">On Weekend</span>
+      <input class="time-inp" type="time" name="weekend_from" value="{{ cs.weekend_from }}">
+      <span class="time-sep">-</span>
+      <input class="time-inp" type="time" name="weekend_to" value="{{ cs.weekend_to }}">
+      <button type="button" class="edit-btn"><i class="fas fa-pencil-alt"></i></button>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">Offer Setting</div>
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">Allow buyers to make an offer</div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" name="allow_offer" {% if cs.allow_offer %}checked{% endif %}>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">Message Allocation Setting</div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">Enable LISA</div>
+        <div class="toggle-sub">Enable to have LISA handle recurring inquiries and conversation flows.</div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" name="enable_lisa" {% if cs.enable_lisa %}checked{% endif %}>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">LISA Priority Settings</div>
+        <div class="toggle-sub">LISA has two priority settings to adapt to your needs in different scenarios.</div>
+      </div>
+      <div class="toggle-right">
+        <span style="font-size:13px;font-weight:700;color:#333;">{{ cs.lisa_priority }}</span>
+        <button type="button" style="background:none;border:none;color:#1677ff;cursor:pointer;font-size:14px;"><i class="fas fa-pencil-alt"></i></button>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">Assign Messages to Admin</div>
+        <div class="toggle-sub">When enabled, the Admin can also receive and reply to incoming messages.</div>
+      </div>
+      <div class="toggle-right">
+        <span class="admin-email-tag">Admin Account Email: {{ user.email }}</span>
+        <label class="toggle-wrap">
+          <input type="checkbox" name="assign_to_admin" {% if cs.assign_to_admin %}checked{% endif %}>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">Assign Messages by Capacity</div>
+        <div class="toggle-sub">Enable to assign messages to live agents according to their Capacity. The higher the capacity level, the more conversations will be assigned. If disabled, messages will be assigned randomly.</div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" name="assign_by_capacity" {% if cs.assign_by_capacity %}checked{% endif %}>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- Capacity table -->
+    <div class="cap-toolbar">
+      <div class="cap-toolbar-left">
+        <input type="checkbox"><span>0 selected</span>
+        <button type="button" class="btn-disabled">Remove</button>
+        <button type="button" class="btn-disabled">Change Capacity ⓘ</button>
+      </div>
+      <div class="cap-toolbar-right">
+        <input class="cap-inp" type="text" placeholder="Email, User Name">
+        <button type="button" class="btn-add-user">Add User</button>
+      </div>
+    </div>
+
+    <table class="capacity-table">
+      <thead>
+        <tr><th><input type="checkbox"></th><th>Email</th><th>Account Name</th><th>Capacity</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="checkbox"></td>
+          <td>{{ user.email }} <span class="admin-badge">Admin</span></td>
+          <td>{{ user.username }}</td>
+          <td><span class="not-conf">Not Configured ⓘ</span></td>
+          <td><span class="remove-lnk">Remove</span></td>
+        </tr>
+        {% for acc in sub_accounts %}
+        <tr>
+          <td><input type="checkbox"></td>
+          <td>{{ acc.email }}</td>
+          <td>{{ acc.name or '—' }}</td>
+          <td><span class="not-conf">Not Configured ⓘ</span></td>
+          <td><span class="remove-lnk">Remove</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── QUICK REPLY TAB ───────────────────────────── -->
+  {% elif active_tab == 'quick_reply' %}
+  <div class="section-card">
+    <div class="section-title">Quick Reply Messages</div>
+    <div class="qr-list" id="qrList">
+      {% for qr in quick_replies %}
+      <div class="qr-item">
+        <input class="qr-inp" type="text" name="quick_reply" value="{{ qr }}" placeholder="Enter quick reply...">
+        <button type="button" class="qr-del" onclick="this.parentElement.remove()"><i class="fas fa-times-circle"></i></button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn-add-qr" onclick="addQR()"><i class="fas fa-plus"></i> Add Quick Reply</button>
+  </div>
+
+  <!-- ── AUTO REPLY TAB ────────────────────────────── -->
+  {% elif active_tab == 'auto_reply' %}
+  <div class="section-card">
+    <div class="section-title">Auto Reply</div>
+    <div class="toggle-row" style="margin-bottom:16px;">
+      <div class="toggle-info">
+        <div class="toggle-label">Enable Auto Reply</div>
+        <div class="toggle-sub">Automatically reply to customers when you are offline or unavailable.</div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" name="auto_reply_enabled" {% if cs.auto_reply_enabled %}checked{% endif %}>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#666;margin-bottom:6px;">Auto Reply Message</div>
+      <textarea class="ar-textarea" name="auto_reply_msg" placeholder="Enter your auto reply message here...">{{ cs.auto_reply_msg or '' }}</textarea>
+    </div>
+  </div>
+
+  <!-- ── NOTIFICATION TAB ──────────────────────────── -->
+  {% elif active_tab == 'notification' %}
+  <div class="section-card">
+    <div class="section-title">Chat Notifications</div>
+    <div class="notif-row">
+      <div><div class="notif-label">New Message Sound</div><div class="notif-sub">Play a sound when a new message arrives</div></div>
+      <label class="toggle-wrap"><input type="checkbox" name="notif_sound" {% if cs.notif_sound %}checked{% endif %}><span class="toggle-slider"></span></label>
+    </div>
+    <div class="notif-row">
+      <div><div class="notif-label">Desktop Notifications</div><div class="notif-sub">Show browser notification for new messages</div></div>
+      <label class="toggle-wrap"><input type="checkbox" name="notif_desktop" {% if cs.notif_desktop %}checked{% endif %}><span class="toggle-slider"></span></label>
+    </div>
+  </div>
+
+  <!-- ── OTHER TABS (coming soon) ─────────────────── -->
+  {% else %}
+  <div class="section-card" style="text-align:center;padding:60px 20px;">
+    <div style="font-size:32px;margin-bottom:12px;">🚧</div>
+    <div style="font-size:15px;font-weight:800;color:#ccc;margin-bottom:6px;">Coming Soon</div>
+    <div style="font-size:12px;color:#bbb;">This tab is under development.</div>
+  </div>
+  {% endif %}
+
+  {% if active_tab in ['user_management','quick_reply','auto_reply','notification'] %}
+  <button class="btn-save-bottom" type="submit"><i class="fas fa-save"></i> Save Settings</button>
+  {% endif %}
+</form>
+
+<script>
+function addQR(){
+  var div=document.createElement('div');
+  div.className='qr-item';
+  div.innerHTML='<input class="qr-inp" type="text" name="quick_reply" placeholder="Enter quick reply..."><button type="button" class="qr-del" onclick="this.parentElement.remove()"><i class="fas fa-times-circle"></i></button>';
+  document.getElementById('qrList').appendChild(div);
+}
+</script>
+{% endblock %}

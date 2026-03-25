@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Return Orders - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;color:#888;flex-wrap:wrap;}
+  .breadcrumb a{color:#888;text-decoration:none;}.breadcrumb a:hover{color:#f85606;}
+  .breadcrumb .sep{color:#ccc;}.breadcrumb .cur{color:#333;font-weight:700;}
+
+  /* HEADER */
+  .pg-header{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;}
+  .pg-title{font-size:20px;font-weight:900;color:#1a1a1a;}
+  .header-tab-link{font-size:13px;font-weight:700;color:#888;padding:6px 14px;border-radius:20px;border:1.5px solid #ddd;text-decoration:none;transition:all 0.15s;}
+  .header-tab-link:hover,.header-tab-link.active{background:#fff5f0;border-color:#f85606;color:#f85606;}
+
+  /* INFO BANNER */
+  .info-banner{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:11px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:#166534;position:relative;}
+  .info-banner .close-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:16px;color:#86efac;cursor:pointer;}
+  .info-link{color:#16a34a;font-weight:700;text-decoration:none;}.info-link:hover{text-decoration:underline;}
+
+  /* TABS */
+  .tab-bar{display:flex;background:white;border-radius:10px 10px 0 0;padding:0 16px;overflow-x:auto;border-bottom:2px solid #f0f0f0;}
+  .tab{padding:13px 16px;font-size:13px;font-weight:700;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:all 0.15s;}
+  .tab:hover{color:#f85606;}
+  .tab.active{color:#f85606;border-bottom-color:#f85606;}
+
+  /* MAIN CARD */
+  .main-card{background:white;border-radius:0 0 12px 12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+
+  /* DATE FILTER */
+  .date-row{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;}
+  .date-btn{padding:6px 14px;border:1.5px solid #e0e0e0;border-radius:20px;font-size:12px;font-weight:700;color:#555;cursor:pointer;background:white;transition:all 0.15s;font-family:'Nunito',sans-serif;}
+  .date-btn:hover,.date-btn.active{background:#fff5f0;border-color:#f85606;color:#f85606;}
+
+  /* SEARCH ROW */
+  .search-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;}
+  .search-wrap{display:flex;align-items:center;border:1.5px solid #e0e0e0;border-radius:8px;overflow:hidden;min-width:220px;flex:1;}
+  .search-type{padding:8px 10px;background:#f5f5f5;border:none;font-size:12px;font-weight:700;color:#555;cursor:pointer;font-family:'Nunito',sans-serif;border-right:1px solid #e0e0e0;outline:none;}
+  .search-inp{flex:1;padding:8px 10px;border:none;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;background:white;}
+  .search-btn{padding:8px 10px;background:none;border:none;cursor:pointer;font-size:13px;color:#888;}
+  .search-btn:hover{color:#f85606;}
+
+  /* BULK ROW */
+  .bulk-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;gap:8px;}
+  .page-info-txt{font-size:13px;color:#555;}
+  .bulk-right{display:flex;gap:8px;}
+  .btn-outline-sm{padding:6px 14px;background:white;color:#555;border:1.5px solid #ddd;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:5px;}
+  .btn-outline-sm:hover{border-color:#f85606;color:#f85606;}
+
+  /* ORDER CARD */
+  .order-card{border:1px solid #f0f0f0;border-radius:10px;margin:12px 16px;overflow:hidden;}
+  .order-card-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fafafa;border-bottom:1px solid #f0f0f0;flex-wrap:wrap;gap:8px;}
+  .order-hdr-left{display:flex;flex-direction:column;gap:3px;}
+  .order-id-link{font-size:13px;font-weight:700;color:#2563eb;text-decoration:none;}.order-id-link:hover{text-decoration:underline;}
+  .return-id{font-size:12px;color:#888;}
+  .return-id span{color:#f59e0b;}
+  .order-hdr-mid{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#555;}
+  .order-hdr-right{display:flex;align-items:center;gap:8px;}
+  .buyer-name{font-size:13px;font-weight:700;color:#333;display:flex;align-items:center;gap:5px;}
+
+  /* PRODUCT ROW */
+  .prod-row{display:grid;grid-template-columns:56px 1fr 1fr 1fr;gap:14px;padding:14px 16px;align-items:start;border-bottom:1px solid #f9f9f9;}
+  .prod-thumb{width:52px;height:52px;border-radius:8px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #eee;flex-shrink:0;}
+  .prod-info-col{display:flex;flex-direction:column;gap:4px;}
+  .prod-name-txt{font-size:13px;font-weight:700;color:#1a1a1a;line-height:1.4;}
+  .prod-meta-line{font-size:11px;color:#aaa;display:flex;align-items:center;gap:5px;}
+  .prod-meta-line a{color:#aaa;text-decoration:none;}.prod-meta-line a:hover{color:#f85606;}
+  .status-refunded{color:#16a34a;font-weight:700;font-size:12px;}
+  .comm-link{color:#2563eb;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;}.comm-link:hover{text-decoration:underline;}
+
+  .price-col{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#555;}
+  .price-col .price-row{display:flex;justify-content:space-between;gap:8px;}
+  .price-col .label{color:#888;}
+  .price-col .val{font-weight:700;color:#333;}
+  .reason-txt{font-size:12px;color:#555;}
+  .reason-txt span{color:#888;}
+
+  .track-col{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#555;}
+  .track-num{color:#333;font-weight:700;display:flex;align-items:center;gap:4px;}
+  .logistic-status{color:#555;}
+  .logistic-val{font-weight:700;color:#16a34a;}
+
+  /* CARD FOOTER */
+  .order-card-footer{display:flex;justify-content:flex-end;padding:10px 16px;background:#fafafa;}
+  .btn-logistics{padding:7px 16px;background:white;color:#555;border:1.5px solid #ddd;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-logistics:hover{border-color:#f85606;color:#f85606;}
+
+  /* EMPTY */
+  .empty-state{text-align:center;padding:60px 20px;color:#bbb;}
+  .empty-state .empty-icon{font-size:48px;margin-bottom:12px;}
+
+  /* PAGINATION */
+  .pagination-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;flex-wrap:wrap;gap:10px;}
+  .page-btns{display:flex;align-items:center;gap:4px;}
+  .page-btn{min-width:32px;height:32px;padding:0 10px;border-radius:7px;border:1.5px solid #e0e0e0;background:white;color:#555;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.15s;display:flex;align-items:center;gap:4px;}
+  .page-btn:hover{border-color:#f85606;color:#f85606;}
+  .page-btn.active{background:#f85606;color:white;border-color:#f85606;}
+  .items-select{padding:6px 10px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:13px;color:#555;outline:none;font-family:'Nunito',sans-serif;}
+
+  /* FLASH */
+  .alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;font-weight:600;}
+  .alert-danger{background:#FEE2E2;color:#DC2626;}
+  .alert-success{background:#D1FAE5;color:#065F46;}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .prod-row{grid-template-columns:52px 1fr 1fr;}.track-col{display:none;}
+    .order-card-header{flex-direction:column;align-items:flex-start;}
+  }
+  @media(max-width:600px){
+    .prod-row{grid-template-columns:52px 1fr;}.price-col{display:none;}
+    .pg-header{flex-direction:column;align-items:flex-start;}
+    .date-row{gap:6px;}.date-btn{padding:5px 10px;font-size:11px;}
+    .tab{padding:10px 10px;font-size:12px;}
+  }
+</style>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard.index') }}">Homepage</a>
+  <span class="sep">›</span>
+  <a href="{{ url_for('orders_bp.list_orders') }}">Orders</a>
+  <span class="sep">›</span>
+  <span class="cur">Return Orders</span>
+</div>
+
+<!-- HEADER -->
+<div class="pg-header">
+  <div class="pg-title">Return Orders</div>
+  <a href="#" class="header-tab-link active">Return to IMX Warehouse</a>
+  <a href="#" class="header-tab-link">Refund Only</a>
+</div>
+
+<!-- FLASH -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+
+<!-- INFO BANNER -->
+<div class="info-banner" id="infoBanner">
+  <span style="font-size:16px;">✅</span>
+  <span>Tell us more about your Return management experience with IMX Trading. Give your <a href="#" class="info-link">feedback</a> here!</span>
+  <button class="close-btn" onclick="document.getElementById('infoBanner').style.display='none'">✕</button>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <div class="tab active" onclick="filterTab(this,'all')">All</div>
+  <div class="tab" onclick="filterTab(this,'initiated')">Return Initiated ℹ</div>
+  <div class="tab" onclick="filterTab(this,'in_progress')">Return in Progress ℹ</div>
+  <div class="tab" onclick="filterTab(this,'qc')">QC in Progress ℹ</div>
+  <div class="tab" onclick="filterTab(this,'returned')">Returned ℹ ▾</div>
+  <div class="tab" onclick="filterTab(this,'scrapped')">Scrapped ℹ</div>
+  <div class="tab" onclick="filterTab(this,'cancelled')">Cancelled ℹ</div>
+</div>
+
+<div class="main-card">
+  <!-- DATE FILTER -->
+  <div class="date-row">
+    <button class="date-btn active" onclick="setDate(this,'today')">Today</button>
+    <button class="date-btn" onclick="setDate(this,'yesterday')">Yesterday</button>
+    <button class="date-btn" onclick="setDate(this,'7days')">Last 7 days</button>
+    <button class="date-btn" onclick="setDate(this,'30days')">Last 30 days</button>
+    <button class="date-btn" onclick="setDate(this,'custom')">Custom</button>
+  </div>
+
+  <!-- SEARCH ROW -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <select class="search-type">
+        <option>Order ID</option>
+        <option>Return Order ID</option>
+        <option>Product Name</option>
+      </select>
+      <input class="search-inp" id="searchInp1" type="text" placeholder="Please Input" oninput="applyFilters()">
+      <button class="search-btn">🔍</button>
+    </div>
+    <div class="search-wrap">
+      <select class="search-type">
+        <option>Customer Phone</option>
+        <option>Customer Name</option>
+      </select>
+      <input class="search-inp" id="searchInp2" type="text" placeholder="Please Input" oninput="applyFilters()">
+      <button class="search-btn">🔍</button>
+    </div>
+  </div>
+
+  <!-- BULK ROW -->
+  <div class="bulk-row">
+    <span class="page-info-txt" id="pageInfoTxt">Page 1, 1 - 0 of 0 items</span>
+    <div class="bulk-right">
+      <button class="btn-outline-sm">⬇ Export</button>
+      <button class="btn-outline-sm">🕐 View history</button>
+    </div>
+  </div>
+
+  <!-- ORDER CARDS -->
+  <div id="returnCards">
+    {% if return_orders %}
+      {% for r in return_orders %}
+      <div class="order-card" data-status="{{ r.status }}">
+        <!-- CARD HEADER -->
+        <div class="order-card-header">
+          <div class="order-hdr-left">
+            <div>
+              <span style="font-size:12px;color:#888;">Order ID: </span>
+              <a href="#" class="order-id-link">{{ '%018d'|format(r.id) }}</a>
+            </div>
+            <div class="return-id">Return Order ID: <span>{{ '%018d'|format(r.id + 100000) }}</span> 📋</div>
+          </div>
+          <div class="order-hdr-mid">
+            <div>Order Date: {{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+            <div>Return Order Date: {{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+          </div>
+          <div class="order-hdr-right">
+            <div class="buyer-name">👤 Customer 📋</div>
+          </div>
+        </div>
+
+        <!-- PRODUCT ROW -->
+        <div class="prod-row">
+          <div class="prod-thumb">🛍</div>
+          <div class="prod-info-col">
+            <div class="prod-name-txt">Order #{{ '%06d'|format(r.id) }} — Return Item</div>
+            <div class="prod-meta-line">Seller SKU: N/A 📋</div>
+            <div class="prod-meta-line">Return Item ID: {{ '%018d'|format(r.id + 200000) }} 📋</div>
+            <div class="prod-meta-line">Order Item ID: {{ '%018d'|format(r.id) }} 📋</div>
+            <div class="prod-meta-line">Status: <span class="status-refunded">Refunded</span></div>
+            <a href="#" class="comm-link" style="margin-top:4px;">Communication History</a>
+          </div>
+          <div class="price-col">
+            <div class="price-row"><span class="label">Paid Price + Shipping Fee:</span><span class="val">৳{{ "%.0f"|format(r.total) }}</span></div>
+            <div class="price-row"><span class="label">Refund Amount:</span><span class="val">৳{{ "%.0f"|format(r.total) }}</span></div>
+            <div class="price-row"><span class="label">Charged to seller:</span><span class="val">৳{{ "%.0f"|format(r.total) }}</span></div>
+            <div style="margin-top:4px;" class="reason-txt"><span>Return Reason:</span> Item is defective or not working</div>
+          </div>
+          <div class="track-col">
+            <div class="track-num">Tracking Number: DEX-IMX-{{ '%010d'|format(r.id) }} 📋</div>
+            <div class="logistic-status">Logistic Status: <span class="logistic-val">Returned to seller</span></div>
+          </div>
+        </div>
+
+        <!-- CARD FOOTER -->
+        <div class="order-card-footer">
+          <button class="btn-logistics">Logistics Status</button>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <p>No return orders found.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="pagination-row">
+    <div class="page-btns">
+      <button class="page-btn">‹ Previous</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">Next ›</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="font-size:13px;color:#555;">Items per page:</span>
+      <select class="items-select">
+        <option>10</option>
+        <option>20</option>
+        <option selected>80</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<script>
+var currentTab = 'all';
+
+function filterTab(el, tab){
+  document.querySelectorAll('.tab-bar .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = tab;
+  applyFilters();
+}
+
+function setDate(el, range){
+  document.querySelectorAll('.date-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function applyFilters(){
+  var cards = document.querySelectorAll('.order-card');
+  var vis = 0;
+  cards.forEach(function(card){
+    var status = card.dataset.status || '';
+    var tabOk = currentTab === 'all' || status === currentTab;
+    if(tabOk){card.style.display='';vis++;}
+    else{card.style.display='none';}
+  });
+  document.getElementById('pageInfoTxt').textContent = 'Page 1, 1 - ' + vis + ' of ' + vis + ' items';
+}
+</script>
+{% endblock %}

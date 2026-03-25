@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PickList - {{ order.order_number }}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',Arial,sans-serif;background:#fff;padding:20px;color:#1F2937;}
+.picklist{width:500px;margin:0 auto;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;}
+.pl-header{background:#1F2937;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;}
+.pl-header h1{font-size:18px;font-weight:900;}
+.pl-body{padding:20px;}
+.pl-info{background:#F9FAFB;border-radius:8px;padding:14px;margin-bottom:16px;}
+.pl-info-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;}
+.pl-info-row label{font-weight:700;color:#6B7280;}
+.pl-info-row span{font-weight:600;color:#1F2937;}
+.pl-product{border:1.5px solid #E5E7EB;border-radius:8px;padding:14px;margin-bottom:12px;}
+.pl-product h3{font-size:14px;font-weight:700;color:#1F2937;margin-bottom:8px;}
+.pl-product p{font-size:12px;color:#6B7280;margin-bottom:4px;}
+.pl-checkbox{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #E5E7EB;}
+.pl-checkbox input{width:18px;height:18px;}
+.pl-checkbox label{font-size:13px;font-weight:700;color:#374151;}
+.pl-footer{background:#F9FAFB;padding:12px 20px;border-top:1px solid #E5E7EB;font-size:11px;color:#9CA3AF;text-align:center;}
+@media print{body{padding:0;}.no-print{display:none;}.picklist{border:1px solid #ccc;}}
+</style>
+</head>
+<body>
+<div class="no-print" style="margin-bottom:16px;display:flex;gap:10px;">
+  <button onclick="window.print()" style="background:#1F2937;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;">🖨️ Print PickList</button>
+  <button onclick="window.close()" style="background:#fff;border:1.5px solid #E5E7EB;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;">✕ Close</button>
+</div>
+<div class="picklist">
+  <div class="pl-header">
+    <div>
+      <h1>📋 Pick List</h1>
+      <div style="font-size:11px;opacity:0.7;margin-top:2px;">IMX Trading Seller Center</div>
+    </div>
+    <div style="text-align:right;font-size:12px;opacity:0.8;">{{ order.created_at.strftime('%d-%m-%Y') if order.created_at else '' }}</div>
+  </div>
+  <div class="pl-body">
+    <div class="pl-info">
+      <div class="pl-info-row"><label>Order Number</label><span>{{ order.order_number }}</span></div>
+      <div class="pl-info-row"><label>Customer</label><span>{{ order.customer_name }}</span></div>
+      <div class="pl-info-row"><label>Phone</label><span>{{ order.customer_phone or 'N/A' }}</span></div>
+      <div class="pl-info-row"><label>Tracking</label><span>{{ order.tracking_number or 'N/A' }}</span></div>
+      <div class="pl-info-row"><label>Delivery</label><span>{{ order.delivery or 'Standard' }}</span></div>
+    </div>
+    <div class="pl-product">
+      <h3>{{ order.product_name }}</h3>
+      <p>SKU: {{ order.product_sku or 'N/A' }}</p>
+      <p>Quantity: <strong style="color:#F05322;font-size:16px;">{{ order.quantity }}</strong></p>
+      <p>Price: ৳{{ "%.0f"|format(order.total) }}</p>
+      <div class="pl-checkbox">
+        <input type="checkbox">
+        <label>Item Picked ✓</label>
+      </div>
+    </div>
+  </div>
+  <div class="pl-footer">Printed by IMX Trading Seller Center • {{ order.created_at.strftime('%d %B %Y %H:%M') if order.created_at else '' }}</div>
+</div>
+</body>
+</html>

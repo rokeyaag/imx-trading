@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Income Statement - IMX Trading{% endblock %}
+{% block page_title %}{% endblock %}
+{% block content %}
+<style>
+.fi-wrap{max-width:1200px;margin:0 auto;}
+.fi-breadcrumb{font-size:13px;color:#9CA3AF;margin-bottom:6px;}
+.fi-breadcrumb a{color:#9CA3AF;text-decoration:none;}
+.fi-title{font-size:22px;font-weight:800;color:#1F2937;margin-bottom:14px;}
+.fi-tabs{display:flex;border-bottom:2px solid #F0F0F0;background:#fff;border-radius:10px 10px 0 0;}
+.fi-tab{padding:14px 24px;font-size:14px;font-weight:600;color:#6B7280;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;transition:all 0.2s;}
+.fi-tab:hover{color:#F05322;}
+.fi-tab.active{color:#F05322;border-bottom-color:#F05322;font-weight:700;}
+.fi-box{background:#fff;border:1px solid #F0F0F0;border-top:none;border-radius:0 0 10px 10px;padding:40px 20px;}
+.fi-empty{text-align:center;padding:40px;}
+</style>
+
+<div class="fi-wrap">
+  <div class="fi-breadcrumb">
+    <a href="{{ url_for('dashboard.index') }}">Home</a>
+    <span style="margin:0 5px;">›</span>
+    <span style="color:#1F2937;font-weight:700;">My Income</span>
+  </div>
+  <div class="fi-title">My Income</div>
+
+  <div class="fi-tabs">
+    <a class="fi-tab" href="{{ url_for('finance.income_overview') }}">Income Overview</a>
+    <a class="fi-tab active" href="{{ url_for('finance.income_statement') }}">Income Statement</a>
+    <a class="fi-tab" href="{{ url_for('finance.my_income') }}">Income Details</a>
+  </div>
+
+  <div class="fi-box">
+    <div class="fi-empty">
+      <div style="font-size:48px;margin-bottom:12px;">📄</div>
+      <div style="font-size:16px;font-weight:800;color:#1F2937;margin-bottom:6px;">Income Statement</div>
+      <div style="font-size:13px;color:#9CA3AF;">Coming Soon — এই section টি শীঘ্রই আসছে।</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

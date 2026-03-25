@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ product.name }} - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:12px;color:#888;flex-wrap:wrap;}
+  .breadcrumb a{color:#888;text-decoration:none;}.breadcrumb a:hover{color:#f85606;}
+  .breadcrumb .cur{color:#333;font-weight:700;}.breadcrumb .sep{color:#ccc;}
+  .pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .pg-title{font-size:18px;font-weight:800;color:#1a1a1a;}
+  .btn-back{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:white;color:#555;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;}
+  .btn-back:hover{border-color:#f85606;color:#f85606;}
+  .edit-layout{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start;}
+  .form-card{background:white;border-radius:12px;padding:22px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+  .form-card h3{font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #f0f0f0;}
+  .field{margin-bottom:16px;}
+  .field label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#333;margin-bottom:6px;}
+  .field label .req{color:#f85606;}
+  .field input,.field textarea,.field select{width:100%;padding:10px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;background:#fafafa;transition:border-color 0.2s;}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:#f85606;background:white;}
+  .field textarea{resize:vertical;min-height:90px;}
+  .field .char-count{text-align:right;font-size:11px;color:#bbb;margin-top:3px;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap;}
+  .btn-submit{padding:11px 24px;background:#f85606;color:white;border:none;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-submit:hover{background:#e04400;}
+  .btn-draft{padding:11px 20px;background:white;color:#555;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-draft:hover{border-color:#f85606;color:#f85606;}
+  .tips-card{background:white;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);position:sticky;top:16px;}
+  .tips-card h4{font-size:14px;font-weight:800;color:#f85606;margin-bottom:12px;}
+  .tip-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;font-size:12px;color:#555;line-height:1.6;}
+  .alert{padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:600;}
+  .alert-danger{background:#FEE2E2;color:#DC2626;}
+  .alert-success{background:#D1FAE5;color:#065F46;}
+  @media(max-width:900px){.edit-layout{grid-template-columns:1fr;}.tips-card{position:static;}}
+  @media(max-width:600px){.field-row{grid-template-columns:1fr;}.form-card{padding:16px;}.pg-header{flex-direction:column;align-items:flex-start;}.form-actions{flex-direction:column;}.btn-submit,.btn-draft{width:100%;text-align:center;}}
+</style>
+
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard.index') }}">Homepage</a>
+  <span class="sep">›</span>
+  <a href="{{ url_for('products.list_products') }}">Manage Products</a>
+  <span class="sep">›</span>
+  <span class="cur">Edit Product</span>
+</div>
+
+<div class="pg-header">
+  <div class="pg-title">Edit Product</div>
+  <a href="{{ url_for('products.list_products') }}" class="btn-back">← Back to Products</a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('products.edit_product', id=product.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="status" id="statusInp" value="{{ product.status }}">
+
+  <div class="edit-layout">
+    <div>
+      <div class="form-card">
+        <h3>📦 Basic Information</h3>
+        <div class="field">
+          <label><span class="req">*</span> Product Name</label>
+          <input type="text" name="name" value="{{ product.name }}" maxlength="255" oninput="updateCount(this,'nc')" required>
+          <div class="char-count"><span id="nc">{{ product.name|length }}</span>/255</div>
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select name="category">
+            <option value="">-- Select Category --</option>
+            {% for cat in ['Electronics','Fashion & Clothing','Home & Living','Beauty & Health','Sports & Outdoors','Toys & Games','Food & Grocery','Books & Stationery','Automotive','Other'] %}
+            <option value="{{ cat }}" {% if product.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea name="description" maxlength="2000" oninput="updateCount(this,'dc')">{{ product.description or '' }}</textarea>
+          <div class="char-count"><span id="dc">{{ (product.description or '')|length }}</span>/2000</div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h3>💰 Pricing & Stock</h3>
+        <div class="field-row">
+          <div class="field">
+            <label><span class="req">*</span> Price (৳)</label>
+            <input type="number" name="price" value="{{ product.price }}" min="0" step="0.01" required>
+          </div>
+          <div class="field">
+            <label>Stock Quantity</label>
+            <input type="number" name="stock" value="{{ product.stock }}" min="0">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>SKU</label>
+            <input type="text" name="sku" value="{{ product.sku or '' }}">
+          </div>
+          <div class="field">
+            <label>Weight (kg)</label>
+            <input type="number" name="weight" value="{{ product.weight or '' }}" min="0" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-draft" onclick="setDraft()">💾 Save as Draft</button>
+        <button type="submit" class="btn-submit">✔ Update Product</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="tips-card">
+        <h4>💡 Tips</h4>
+        <div class="tip-item"><span>✏️</span> Update product info to keep listings accurate.</div>
+        <div class="tip-item"><span>📦</span> Keep stock updated to avoid cancellations.</div>
+        <div class="tip-item"><span>💰</span> Competitive pricing increases visibility.</div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+function updateCount(el,id){document.getElementById(id).textContent=el.value.length;}
+function setDraft(){document.getElementById('statusInp').value='draft';document.querySelector('form').submit();}
+</script>
+{% endblock %}

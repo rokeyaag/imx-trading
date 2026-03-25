@@ -1,0 +1,588 @@
+﻿{% extends "base.html" %}
+{% block title %}Manage Products - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;color:#888;flex-wrap:wrap;}
+  .breadcrumb a{color:#888;text-decoration:none;}.breadcrumb a:hover{color:#f85606;}
+  .breadcrumb .sep{color:#ccc;}.breadcrumb .cur{color:#333;font-weight:700;}
+
+  /* HEADER */
+  .pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .pg-title{font-size:20px;font-weight:900;color:#1a1a1a;}
+  .header-btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-outline{padding:8px 16px;background:white;color:#333;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+  .btn-outline:hover{border-color:#f85606;color:#f85606;}
+  .btn-add{padding:9px 18px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+  .btn-add:hover{background:#e04400;}
+
+  /* INFO BANNER */
+  .info-banner{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#1e40af;position:relative;}
+  .info-banner .close-btn{position:absolute;right:12px;top:10px;background:none;border:none;font-size:16px;color:#93c5fd;cursor:pointer;}
+  .info-link{color:#2563eb;font-weight:700;text-decoration:none;}.info-link:hover{text-decoration:underline;}
+
+  /* PRODUCT OVERVIEW */
+  .overview-card{background:white;border-radius:10px;padding:14px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .ov-left{display:flex;align-items:center;gap:12px;flex:1;}
+  .ov-label{font-size:14px;font-weight:800;color:#1a1a1a;white-space:nowrap;}
+  .ov-bar-wrap{flex:1;min-width:120px;}
+  .ov-bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;}
+  .ov-bar-fill{height:100%;background:#22c55e;border-radius:99px;}
+  .ov-count{font-size:13px;font-weight:700;color:#555;white-space:nowrap;}
+  .ov-show{font-size:13px;color:#f85606;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+  /* TABS */
+  .tab-bar{display:flex;border-bottom:2px solid #f0f0f0;background:white;border-radius:10px 10px 0 0;padding:0 16px;overflow-x:auto;}
+  .tab{padding:13px 16px;font-size:13px;font-weight:700;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:all 0.15s;}
+  .tab:hover{color:#f85606;}.tab.active{color:#f85606;border-bottom-color:#f85606;}
+  .tab .bc{background:#f85606;color:white;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;}
+  .tab .bg{background:#e5e7eb;color:#555;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;}
+
+  /* MAIN CARD */
+  .main-card{background:white;border-radius:0 0 12px 12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+
+  /* FILTER ROW */
+  .filter-row{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;}
+  .filter-label{font-size:13px;font-weight:700;color:#555;white-space:nowrap;}
+  .filter-tag{padding:6px 14px;border:1.5px solid #e0e0e0;border-radius:20px;font-size:12px;font-weight:700;color:#555;cursor:pointer;background:white;transition:all 0.15s;}
+  .filter-tag:hover,.filter-tag.active{background:#fff5f0;border-color:#f85606;color:#f85606;}
+
+  /* SEARCH ROW */
+  .search-row{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;}
+  /* Product Name dropdown + input */
+  .pname-wrap{display:flex;align-items:center;border:1.5px solid #e0e0e0;border-radius:6px;overflow:hidden;min-width:280px;flex:1;}
+  .pname-dropdown{padding:8px 12px;background:white;border:none;border-right:1px solid #e0e0e0;font-size:13px;font-weight:700;color:#333;cursor:pointer;font-family:'Nunito',sans-serif;outline:none;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+  .pname-inp{flex:1;padding:8px 10px;border:none;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;background:white;}
+  .pname-inp::placeholder{color:#bbb;}
+  .search-icon{padding:8px 10px;background:none;border:none;border-left:1px solid #e0e0e0;cursor:pointer;font-size:14px;color:#888;}
+  .search-icon:hover{color:#f85606;}
+  /* Category select */
+  .cat-wrap{display:flex;align-items:center;border:1.5px solid #e0e0e0;border-radius:6px;overflow:hidden;min-width:220px;}
+  .cat-prefix{padding:8px 12px;background:white;border:none;border-right:1px solid #e0e0e0;font-size:13px;font-weight:700;color:#333;white-space:nowrap;font-family:'Nunito',sans-serif;}
+  .cat-select{flex:1;padding:8px 10px;border:none;font-size:13px;color:#555;outline:none;font-family:'Nunito',sans-serif;background:white;min-width:100px;}
+  /* Sort by */
+  .sort-wrap{display:flex;align-items:center;border:1.5px solid #e0e0e0;border-radius:6px;overflow:hidden;min-width:200px;}
+  .sort-prefix{padding:8px 12px;background:white;border:none;border-right:1px solid #e0e0e0;font-size:13px;font-weight:700;color:#333;white-space:nowrap;font-family:'Nunito',sans-serif;}
+  .sort-select{flex:1;padding:8px 10px;border:none;font-size:13px;color:#555;outline:none;font-family:'Nunito',sans-serif;background:white;}
+
+  /* BULK ROW */
+  .bulk-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;gap:8px;}
+  .bulk-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .sel-count{font-size:13px;color:#555;}
+  .btn-bulk{padding:7px 14px;background:white;color:#aaa;border:1.5px solid #e0e0e0;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-bulk:hover:not(:disabled){border-color:#f85606;color:#f85606;}
+  .btn-bulk:disabled{opacity:0.5;cursor:not-allowed;}
+  .btn-export-orange{padding:7px 14px;background:white;color:#f85606;border:1.5px solid #f85606;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:4px;}
+  .btn-export-orange:hover{background:#f85606;color:white;}
+
+  /* TABLE */
+  .prod-table{width:100%;border-collapse:collapse;}
+  .prod-table th{padding:11px 14px;text-align:left;font-size:12px;font-weight:800;color:#555;border-bottom:1px solid #f0f0f0;white-space:nowrap;background:white;}
+  .prod-table th.th-center{text-align:center;}
+  .prod-table td{padding:14px;border-bottom:1px solid #f5f5f5;font-size:13px;color:#333;vertical-align:middle;}
+  .prod-table tr:hover td{background:#fafafa;}
+
+  /* PRODUCT INFO CELL */
+  .prod-info{display:flex;align-items:flex-start;gap:12px;}
+  .prod-thumb{width:60px;height:60px;border-radius:8px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;border:1px solid #eee;overflow:hidden;}
+  .prod-thumb img{width:100%;height:100%;object-fit:cover;}
+  .prod-name{font-weight:700;color:#1a1a1a;font-size:13px;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
+  .prod-meta{font-size:11px;color:#aaa;display:flex;flex-direction:column;gap:2px;margin-bottom:4px;}
+  .prod-meta span{display:flex;align-items:center;gap:3px;}
+  .copy-ico{cursor:pointer;color:#bbb;font-size:10px;}.copy-ico:hover{color:#f85606;}
+  .prod-engage{display:flex;align-items:center;gap:10px;font-size:11px;color:#aaa;flex-wrap:wrap;}
+  .engage-item{display:flex;align-items:center;gap:3px;cursor:pointer;}
+  .engage-item:hover{color:#f85606;}
+  .engage-arrow{color:#f85606;font-size:10px;}
+
+  /* PRICE CELL */
+  .price-now{font-size:13px;font-weight:800;color:#333;display:flex;align-items:center;gap:5px;}
+  .price-edit-ico{color:#bbb;cursor:pointer;font-size:11px;background:none;border:none;padding:0;}
+  .price-edit-ico:hover{color:#f85606;}
+  .price-old{font-size:11px;color:#aaa;text-decoration:line-through;margin-top:2px;}
+
+  /* STOCK */
+  .stock-sold{color:#dc2626;font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px;}
+  .stock-ok{font-size:13px;font-weight:700;color:#333;display:flex;align-items:center;gap:4px;}
+
+  /* TOGGLE */
+  .toggle{position:relative;width:42px;height:24px;cursor:pointer;display:inline-block;}
+  .toggle input{opacity:0;width:0;height:0;}
+  .toggle-slider{position:absolute;top:0;left:0;right:0;bottom:0;background:#ddd;border-radius:99px;transition:0.3s;}
+  .toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.3s;box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+  .toggle input:checked + .toggle-slider{background:#f85606;}
+  .toggle input:checked + .toggle-slider:before{transform:translateX(18px);}
+
+  /* CONTENT SCORE */
+  .score{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;}
+  .score-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .score-excellent .score-dot{background:#22c55e;}
+  .score-excellent{color:#333;}
+  .score-good .score-dot{background:#f59e0b;}
+  .score-poor .score-dot{background:#ef4444;}
+
+  /* ACTION — Edit + More */
+  .act-cell{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
+  .btn-edit-link{color:#f85606;font-size:13px;font-weight:700;background:none;border:none;cursor:pointer;padding:0;font-family:'Nunito',sans-serif;text-decoration:none;}
+  .btn-edit-link:hover{text-decoration:underline;}
+  .more-menu{position:relative;}
+  .btn-more-link{color:#555;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;padding:0;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:3px;}
+  .btn-more-link:hover{color:#f85606;}
+  .more-dropdown{display:none;position:absolute;right:0;top:20px;background:white;border:1px solid #e0e0e0;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:100;min-width:130px;}
+  .more-dropdown a,.more-dropdown button{display:block;width:100%;padding:9px 14px;font-size:13px;color:#333;text-decoration:none;background:none;border:none;text-align:left;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:600;}
+  .more-dropdown a:hover,.more-dropdown button:hover{background:#fff5f0;color:#f85606;}
+  .more-dropdown .del-btn{color:#dc2626;}.more-dropdown .del-btn:hover{background:#fef2f2;}
+  .more-menu:hover .more-dropdown{display:block;}
+
+  /* EMPTY */
+  .empty-td{text-align:center;padding:50px;color:#bbb;font-size:14px;}
+
+  /* PAGINATION — Daraz exact style */
+  .pagination-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #f0f0f0;flex-wrap:wrap;gap:10px;}
+  .pag-left{display:flex;align-items:center;gap:8px;}
+  .pag-total{font-size:13px;color:#555;font-weight:600;}
+  .page-size-select{padding:5px 8px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;color:#555;outline:none;font-family:'Nunito',sans-serif;}
+  .pag-center{display:flex;align-items:center;gap:3px;}
+  .page-btn{min-width:32px;height:32px;padding:0 8px;border-radius:6px;border:1.5px solid #e0e0e0;background:white;color:#555;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.15s;display:flex;align-items:center;justify-content:center;}
+  .page-btn:hover{border-color:#f85606;color:#f85606;}
+  .page-btn.active{background:#f85606;color:white;border-color:#f85606;}
+  .page-dots{color:#bbb;padding:0 2px;font-size:13px;}
+  .pag-right{display:flex;align-items:center;gap:6px;}
+  .pag-fraction{font-size:13px;color:#555;font-weight:600;white-space:nowrap;}
+  .goto-label{font-size:13px;color:#555;}
+  .goto-inp{width:44px;padding:5px 6px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;text-align:center;outline:none;font-family:'Nunito',sans-serif;}
+  .goto-inp:focus{border-color:#f85606;}
+  .btn-view{padding:6px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;font-weight:700;background:white;color:#555;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-view:hover{border-color:#f85606;color:#f85606;}
+
+  /* RESTOCK POPUP */
+  .restock-popup{position:fixed;bottom:24px;right:24px;background:white;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.15);padding:16px 18px;display:flex;align-items:center;gap:14px;z-index:999;max-width:300px;border:1px solid #f0f0f0;}
+  .restock-popup.hidden{display:none;}
+  .restock-icon{font-size:36px;flex-shrink:0;}
+  .restock-txt{font-size:13px;color:#333;line-height:1.5;}.restock-txt b{color:#1a1a1a;}
+  .btn-restock{margin-top:8px;padding:8px 16px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;width:100%;}
+  .btn-restock:hover{background:#e04400;}
+  .restock-close{position:absolute;top:8px;right:10px;background:none;border:none;font-size:16px;color:#aaa;cursor:pointer;}
+
+  /* FLASH */
+  .alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;font-weight:600;}
+  .alert-danger{background:#FEE2E2;color:#DC2626;}
+  .alert-success{background:#D1FAE5;color:#065F46;}
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){
+    .prod-table th:nth-child(6),.prod-table td:nth-child(6){display:none;}
+  }
+  @media(max-width:900px){
+    .prod-table th:nth-child(5),.prod-table td:nth-child(5){display:none;}
+    .search-row{flex-direction:column;align-items:stretch;}
+    .pname-wrap,.cat-wrap,.sort-wrap{min-width:100%;width:100%;}
+    .cat-select,.sort-select{width:100%;}
+  }
+  @media(max-width:600px){
+    /* HEADER */
+    .pg-header{flex-direction:column;align-items:flex-start;}
+    .header-btns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+    .btn-add{grid-column:1/-1;justify-content:center;}
+    .btn-outline{justify-content:center;}
+
+    /* TABS scroll */
+    .tab-bar{padding:0 8px;}
+    .tab{padding:10px 8px;font-size:11px;}
+
+    /* FILTER */
+    .filter-row{gap:5px;}
+    .filter-tag{padding:5px 10px;font-size:11px;}
+
+    /* BULK ROW */
+    .bulk-row{flex-direction:column;align-items:flex-start;gap:8px;}
+    .bulk-left{flex-wrap:wrap;}
+
+    /* TABLE → CARD on mobile */
+    .prod-table thead{display:none;}
+    .prod-table tbody tr{
+      display:block;
+      background:white;
+      border-radius:10px;
+      margin-bottom:10px;
+      padding:12px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      border:1px solid #f0f0f0;
+    }
+    .prod-table tbody tr:hover td{background:transparent;}
+    .prod-table td{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:6px 0;
+      border-bottom:1px solid #f9f9f9;
+      font-size:12px;
+    }
+    .prod-table td:first-child{border-bottom:none;padding-bottom:0;}
+    .prod-table td:last-child{border-bottom:none;}
+    .prod-table td::before{
+      content:attr(data-label);
+      font-size:11px;
+      font-weight:800;
+      color:#aaa;
+      text-transform:uppercase;
+      flex-shrink:0;
+      margin-right:8px;
+    }
+    .prod-table td:first-child::before{content:'';}
+    /* Product info full width */
+    .prod-table td:nth-child(2){flex-direction:column;align-items:flex-start;}
+    .prod-table td:nth-child(2)::before{content:'';}
+    .prod-info{width:100%;}
+
+    /* PAGINATION */
+    .pagination-row{flex-direction:column;align-items:center;gap:8px;}
+    .pag-center{flex-wrap:wrap;justify-content:center;}
+    .pag-right{flex-wrap:wrap;justify-content:center;}
+
+    /* RESTOCK POPUP */
+    .restock-popup{right:8px;bottom:8px;max-width:240px;padding:12px;}
+
+    /* OVERVIEW */
+    .ov-bar-wrap{display:none;}
+  }
+
+  @media(max-width:400px){
+    .header-btns{grid-template-columns:1fr;}
+    .btn-add{grid-column:auto;}
+    .tab{font-size:10px;padding:8px 6px;}
+  }
+</style>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard.index') }}">Homepage</a>
+  <span class="sep">›</span>
+  <span class="cur">Manage Products</span>
+</div>
+
+<!-- HEADER -->
+<div class="pg-header">
+  <div class="pg-title">Manage Products</div>
+  <div class="header-btns">
+    <button class="btn-outline">📊 Product Data</button>
+    <button class="btn-outline">⚙ Bulk Manage ▾</button>
+    <a href="{{ url_for('products.add_product') }}" class="btn-add">＋ New Product</a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+
+<!-- INFO BANNER -->
+<div class="info-banner" id="infoBanner">
+  <div style="display:flex;align-items:flex-start;gap:10px;">
+    <span style="font-size:16px;flex-shrink:0;">ℹ️</span>
+    <div>
+      <b>Welcome to Product Management Page. <a href="#" class="info-link">Learn More</a></b><br>
+      Try the New Size Chart Tool to enrich your fashion products information. <a href="#" class="info-link">Learn how to use</a>
+    </div>
+  </div>
+  <button class="close-btn" onclick="document.getElementById('infoBanner').style.display='none'">✕</button>
+</div>
+
+<!-- PRODUCT OVERVIEW -->
+{% set total_count = products|length %}
+{% set pct = [((total_count / 10000) * 100), 100]|min %}
+<div class="overview-card">
+  <div class="ov-left">
+    <span class="ov-label">Product Overview</span>
+    <div class="ov-bar-wrap">
+      <div class="ov-bar"><div class="ov-bar-fill" style="width:{{ pct }}%;"></div></div>
+    </div>
+    <span class="ov-count">● {{ total_count }} / 10,000 ℹ</span>
+  </div>
+  <span class="ov-show">Show Details ▾</span>
+</div>
+
+<!-- TABS -->
+{% set active_c = products|selectattr('status','equalto','active')|list|length %}
+{% set draft_c = products|selectattr('status','equalto','draft')|list|length %}
+<div class="tab-bar">
+  <div class="tab active" onclick="filterTab(this,'all')">All</div>
+  <div class="tab" onclick="filterTab(this,'active')">Active <span class="bc">{{ active_c }}</span></div>
+  <div class="tab" onclick="filterTab(this,'inactive')">Inactive</div>
+  <div class="tab" onclick="filterTab(this,'draft')">Draft <span class="bg">{{ draft_c }}</span></div>
+  <div class="tab" onclick="filterTab(this,'pending')">Pending QC</div>
+  <div class="tab" onclick="filterTab(this,'violation')">Violation</div>
+  <div class="tab" onclick="filterTab(this,'deleted')">Deleted</div>
+</div>
+
+<div class="main-card">
+  <!-- FILTER TAGS ROW -->
+  <div class="filter-row">
+    <span class="filter-label">Filter Product:</span>
+    <button class="filter-tag active" onclick="filterStock(this,'all')">All</button>
+    <button class="filter-tag" onclick="filterStock(this,'out')">Out Of Stock</button>
+    <button class="filter-tag" onclick="filterStock(this,'low')">Low Stock</button>
+    <button class="filter-tag" onclick="filterStock(this,'in')">In Stock</button>
+  </div>
+
+  <!-- SEARCH ROW — Daraz style -->
+  <div class="search-row">
+    <div class="pname-wrap">
+      <select class="pname-dropdown" style="border:none;background:white;font-size:13px;font-weight:700;color:#333;cursor:pointer;outline:none;font-family:'Nunito',sans-serif;padding:8px 10px;border-right:1px solid #e0e0e0;" id="searchType">
+        <option>Product Name</option>
+        <option>Seller SKU</option>
+        <option>Product ID</option>
+      </select>
+      <input class="pname-inp" id="searchInp" type="text" placeholder="Please Input" oninput="applyFilters()">
+      <button class="search-icon" onclick="applyFilters()">🔍</button>
+    </div>
+    <div class="cat-wrap">
+      <span class="cat-prefix">Select Category</span>
+      <select class="cat-select" id="catFilter" onchange="applyFilters()">
+        <option value="">Please Select</option>
+        <option>Electronics</option>
+        <option>Fashion & Clothing</option>
+        <option>Home & Living</option>
+        <option>Beauty & Health</option>
+        <option>Sports & Outdoors</option>
+        <option>Toys & Games</option>
+        <option>Food & Grocery</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="sort-wrap">
+      <span class="sort-prefix">Sort By</span>
+      <select class="sort-select" id="sortFilter" onchange="applyFilters()">
+        <option value="">Please Select</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="stock_asc">Stock: Low to High</option>
+        <option value="newest">Newest First</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- BULK ROW -->
+  <div class="bulk-row">
+    <div class="bulk-left">
+      <input type="checkbox" id="checkAll" onchange="toggleAll(this)">
+      <span class="sel-count"><span id="selCount">0</span> products selected</span>
+      <button class="btn-bulk" id="btnDeactivate" disabled>Deactivate</button>
+      <button class="btn-bulk" id="btnDelete" disabled style="color:#dc2626;" onclick="bulkDelete()">Delete</button>
+    </div>
+    <button class="btn-export-orange">Export ▾</button>
+  </div>
+
+  <!-- TABLE -->
+  <div style="overflow-x:auto;">
+    <table class="prod-table">
+      <thead>
+        <tr>
+          <th style="width:36px;"><input type="checkbox" id="checkAllTh" onchange="toggleAll(this)"></th>
+          <th>Product Info</th>
+          <th>Price</th>
+          <th>Stock ℹ</th>
+          <th class="th-center">Active</th>
+          <th>Content Score</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="prodBody">
+        {% for p in products %}
+        <tr data-id="{{ p.id }}"
+            data-name="{{ p.name|lower }}"
+            data-sku="{{ p.sku|lower if p.sku else '' }}"
+            data-category="{{ p.category|lower if p.category else '' }}"
+            data-stock="{{ p.stock }}"
+            data-status="{{ p.status }}"
+            data-price="{{ p.price }}">
+          <td><input type="checkbox" class="row-check" onchange="updateSel()"></td>
+          <td data-label="">
+            <div class="prod-info">
+              <div class="prod-thumb">📦</div>
+              <div>
+                <div class="prod-name">{{ p.name }}</div>
+                <div class="prod-meta">
+                  <span>Product Id: {{ '%09d'|format(p.id) }} <span class="copy-ico">📋</span></span>
+                  <span>Seller Sku: {{ p.sku or 'N/A' }} <span class="copy-ico">📋</span></span>
+                </div>
+                <div class="prod-engage">
+                  <span class="engage-item">🛒 0</span>
+                  <span class="engage-item">❤ 0</span>
+                  <span class="engage-item">👁 0 <span class="engage-arrow">›</span></span>
+                  <span class="engage-item">⭐ 0.0 <span class="engage-arrow">›</span></span>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td data-label="Price">
+            <div class="price-now">
+              ৳{{ "%.0f"|format(p.price) }}
+              <button class="price-edit-ico" title="Edit price">✏</button>
+            </div>
+          </td>
+          <td data-label="Stock">
+            {% if p.stock == 0 %}
+              <div class="stock-sold">Sold Out <button class="price-edit-ico">✏</button></div>
+            {% else %}
+              <div class="stock-ok">{{ p.stock }} <button class="price-edit-ico">✏</button></div>
+            {% endif %}
+          </td>
+          <td data-label="Active" style="text-align:center;">
+            <label class="toggle">
+              <input type="checkbox" {% if p.status == 'active' %}checked{% endif %}
+                     onchange="toggleStatus({{ p.id }}, this)">
+              <span class="toggle-slider"></span>
+            </label>
+          </td>
+          <td data-label="Score">
+            {% if p.description and p.description|length > 50 %}
+              <div class="score score-excellent"><span class="score-dot"></span>Excellent</div>
+            {% elif p.description %}
+              <div class="score score-good"><span class="score-dot"></span>Good</div>
+            {% else %}
+              <div class="score score-poor"><span class="score-dot"></span>Poor</div>
+            {% endif %}
+          </td>
+          <td data-label="Actions">
+            <div class="act-cell">
+              <a href="{{ url_for('products.edit_product', id=p.id) }}" class="btn-edit-link">Edit</a>
+              <div class="more-menu">
+                <button class="btn-more-link">More ▾</button>
+                <div class="more-dropdown">
+                  <a href="{{ url_for('products.view_product', id=p.id) }}">👁 View Details</a>
+                  <a href="{{ url_for('products.edit_product', id=p.id) }}">✏ Edit Product</a>
+                  <form method="POST" action="{{ url_for('products.delete_product', id=p.id) }}"
+                        onsubmit="return confirm('Delete {{ p.name }}?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="del-btn">🗑 Delete</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-td">
+          <div style="font-size:32px;margin-bottom:8px;">📦</div>
+          No products yet. <a href="{{ url_for('products.add_product') }}" style="color:#f85606;font-weight:700;">Add your first product</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION — Daraz exact style -->
+  <div class="pagination-row">
+    <div class="pag-left">
+      <span class="pag-total">Total <b id="visibleCount">{{ products|length }}</b></span>
+      <select class="page-size-select" onchange="changePageSize(this.value)">
+        <option>10</option><option>20</option><option>50</option>
+      </select>
+    </div>
+    <div class="pag-center" id="pagCenter">
+      <button class="page-btn" onclick="changePage(-1)">‹ Previous</button>
+      <button class="page-btn active" id="pg1">1</button>
+      <button class="page-btn" id="pg2">2</button>
+      <button class="page-btn" id="pg3">3</button>
+      <button class="page-btn" id="pg4">4</button>
+      <span class="page-dots">···</span>
+      <button class="page-btn" id="pgLast">8</button>
+      <button class="page-btn" onclick="changePage(1)">Next ›</button>
+    </div>
+    <div class="pag-right">
+      <span class="pag-fraction" id="pagFraction">1/1</span>
+      <span class="goto-label">Go to</span>
+      <input class="goto-inp" id="gotoInp" type="number" min="1" value="">
+      <span class="goto-label">Page</span>
+      <button class="btn-view" onclick="gotoPage()">View</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESTOCK POPUP -->
+{% set out_count = products|selectattr('stock','equalto',0)|list|length %}
+{% if out_count > 0 %}
+<div class="restock-popup" id="restockPopup">
+  <button class="restock-close" onclick="document.getElementById('restockPopup').classList.add('hidden')">✕</button>
+  <div>
+    <div style="font-size:36px;text-align:center;margin-bottom:8px;">📦</div>
+    <div class="restock-txt">You have <b>{{ out_count }}</b> sold out products!<br>Restock to keep up with the demand.</div>
+    <button class="btn-restock" onclick="filterStock(document.querySelector('[onclick*=out]'),'out')">Restock Now</button>
+  </div>
+</div>
+{% endif %}
+
+<script>
+var currentTab='all', currentStock='all', pageSize=10, currentPage=1;
+
+function filterTab(el,tab){
+  document.querySelectorAll('.tab-bar .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); currentTab=tab; applyFilters();
+}
+function filterStock(el,s){
+  document.querySelectorAll('.filter-tag').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active'); currentStock=s; applyFilters();
+}
+function applyFilters(){
+  var search=document.getElementById('searchInp').value.toLowerCase();
+  var cat=document.getElementById('catFilter').value.toLowerCase();
+  var sort=document.getElementById('sortFilter').value;
+  var rows=Array.from(document.querySelectorAll('#prodBody tr[data-id]'));
+  var vis=0;
+  rows.forEach(function(r){
+    var st=r.dataset.status||'',stock=parseInt(r.dataset.stock)||0,name=r.dataset.name||'',sku=r.dataset.sku||'',rc=r.dataset.category||'';
+    var tabOk=currentTab==='all'||(currentTab==='active'&&st==='active')||(currentTab==='draft'&&st==='draft')||(currentTab==='inactive'&&st==='inactive');
+    var stockOk=currentStock==='all'||(currentStock==='out'&&stock===0)||(currentStock==='low'&&stock>0&&stock<10)||(currentStock==='in'&&stock>=10);
+    var searchOk=!search||name.includes(search)||sku.includes(search);
+    var catOk=!cat||rc.includes(cat);
+    if(tabOk&&stockOk&&searchOk&&catOk){r.style.display='';vis++;}else r.style.display='none';
+  });
+  if(sort){
+    var tbody=document.getElementById('prodBody');
+    var vr=rows.filter(r=>r.style.display!=='none');
+    vr.sort(function(a,b){
+      if(sort==='price_asc') return parseFloat(a.dataset.price)-parseFloat(b.dataset.price);
+      if(sort==='price_desc') return parseFloat(b.dataset.price)-parseFloat(a.dataset.price);
+      if(sort==='stock_asc') return parseInt(a.dataset.stock)-parseInt(b.dataset.stock);
+      return 0;
+    });
+    vr.forEach(r=>tbody.appendChild(r));
+  }
+  document.getElementById('visibleCount').textContent=vis;
+  var pages=Math.max(1,Math.ceil(vis/pageSize));
+  document.getElementById('pagFraction').textContent='1/'+pages;
+  var pgL=document.getElementById('pgLast');
+  if(pgL) pgL.textContent=pages;
+}
+function toggleAll(cb){
+  document.querySelectorAll('.row-check').forEach(function(c){
+    var r=c.closest('tr');if(r.style.display!=='none')c.checked=cb.checked;
+  });
+  updateSel();
+}
+function updateSel(){
+  var n=document.querySelectorAll('.row-check:checked').length;
+  document.getElementById('selCount').textContent=n;
+  document.getElementById('btnDeactivate').disabled=n===0;
+  document.getElementById('btnDelete').disabled=n===0;
+  document.getElementById('checkAll').checked=n>0&&n===document.querySelectorAll('.row-check').length;
+}
+function bulkDelete(){
+  if(!confirm('Delete selected products?')) return;
+}
+function changePageSize(v){pageSize=parseInt(v);applyFilters();}
+function changePage(d){currentPage=Math.max(1,currentPage+d);}
+function gotoPage(){
+  var v=parseInt(document.getElementById('gotoInp').value);
+  if(v>0) currentPage=v;
+}
+function toggleStatus(id,cb){
+  fetch('/products/toggle/'+id,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({status:cb.checked?'active':'inactive'})
+  }).catch(function(){cb.checked=!cb.checked;});
+}
+</script>
+{% endblock %}

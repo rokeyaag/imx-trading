@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block title %}Finance - My Income | IMX Trading{% endblock %}
+{% block content %}
+<style>
+.bc{font-size:12px;color:#999;margin-bottom:6px;}
+.bc a{color:#999;text-decoration:none;}.bc a:hover{color:#f85606;}
+.pg-title{font-size:20px;font-weight:900;color:#1a1a1a;margin-bottom:16px;}
+
+/* TABS */
+.fin-tabs{display:flex;background:white;border-radius:12px 12px 0 0;border-bottom:2px solid #f0f0f0;padding:0 20px;overflow-x:auto;}
+.fin-tab{padding:14px 20px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;text-decoration:none;}
+.fin-tab:hover{color:#555;}
+.fin-tab.active{color:#f85606;border-bottom-color:#f85606;}
+
+/* NOTICE */
+.notice{background:#e8f4fd;border:1px solid #bee3f8;border-radius:10px;padding:12px 16px;font-size:12px;color:#2b6cb0;display:flex;align-items:flex-start;gap:8px;margin:14px 0;line-height:1.5;}
+
+/* FILTER */
+.filter-card{background:white;border-radius:0 0 12px 12px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;}
+.filter-group{display:flex;flex-direction:column;gap:4px;}
+.filter-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;}
+.date-range{display:flex;align-items:center;gap:6px;}
+.date-range input{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;width:130px;}
+.date-range input:focus{border-color:#f85606;}
+.fsel{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;min-width:160px;cursor:pointer;background:white;}
+.fsel:focus{border-color:#f85606;}
+.finp{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;min-width:180px;}
+.finp:focus{border-color:#f85606;}
+.btn-rst{padding:8px 16px;background:white;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;color:#555;cursor:pointer;font-family:'Nunito',sans-serif;text-decoration:none;}
+.btn-rst:hover{border-color:#f85606;color:#f85606;}
+.btn-sch{padding:8px 18px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-sch:hover{background:#e04400;}
+
+/* SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:white;border-radius:12px;border:1px solid #f0f0f0;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.summary-item{padding:20px 24px;border-right:1px solid #f0f0f0;}
+.summary-item:last-child{border-right:none;}
+.summary-item-label{font-size:13px;font-weight:700;color:#555;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.summary-item-val{font-size:22px;font-weight:900;color:#2563eb;}
+.info-ico{font-size:11px;color:#aaa;cursor:help;}
+
+/* TABLE */
+.table-card{background:white;border-radius:12px;border:1px solid #f0f0f0;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.table-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap;gap:8px;}
+.table-total{font-size:13px;font-weight:700;color:#333;}
+.table-total span{color:#f85606;}
+.btn-dl{padding:8px 16px;background:white;border:1.5px solid #f85606;color:#f85606;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'Nunito',sans-serif;text-decoration:none;}
+.btn-dl:hover{background:#fff5f0;}
+
+.fin-table{width:100%;border-collapse:collapse;}
+.fin-table thead th{padding:11px 14px;background:#f9f9f9;font-size:12px;font-weight:800;color:#555;text-align:left;border-bottom:1px solid #f0f0f0;white-space:nowrap;}
+.fin-table tbody tr{border-bottom:1px solid #f5f5f5;transition:background .1s;}
+.fin-table tbody tr:hover{background:#fafafa;}
+.fin-table tbody td{padding:13px 14px;font-size:12px;color:#333;vertical-align:middle;}
+.fin-table tbody tr:last-child td{border-bottom:none;}
+
+.fee-badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.fee-income{background:#dcfce7;color:#16a34a;}
+.fee-deduct{background:#fee2e2;color:#dc2626;}
+.fee-neutral{background:#f3f4f6;color:#6b7280;}
+
+.amount-pos{font-weight:800;color:#16a34a;}
+.amount-neg{font-weight:800;color:#dc2626;}
+.amount-zero{font-weight:700;color:#6b7280;}
+
+.prod-name{font-size:12px;font-weight:700;color:#333;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.order-no{font-size:11px;color:#888;}
+
+.empty-state{text-align:center;padding:60px 20px;color:#bbb;}
+.empty-state div{font-size:36px;margin-bottom:12px;}
+
+/* PAGINATION */
+.pgn{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid #f0f0f0;flex-wrap:wrap;gap:8px;}
+.pgn-info{font-size:12px;color:#888;}
+.pgn-btns{display:flex;align-items:center;gap:4px;}
+.pgn-btn{padding:6px 11px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;background:white;color:#555;font-family:'Nunito',sans-serif;text-decoration:none;}
+.pgn-btn:hover{border-color:#f85606;color:#f85606;}
+.pgn-btn.active{background:#f85606;color:white;border-color:#f85606;}
+.pgn-btn.disabled{opacity:.4;pointer-events:none;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .summary-grid{grid-template-columns:1fr;}
+  .summary-item{border-right:none;border-bottom:1px solid #f0f0f0;}
+  .summary-item:last-child{border-bottom:none;}
+  .filter-row{flex-direction:column;align-items:stretch;}
+  .date-range{flex-wrap:wrap;}
+  .date-range input{width:100%;box-sizing:border-box;}
+  .fsel,.finp{width:100%;box-sizing:border-box;}
+  .btn-rst,.btn-sch{width:100%;text-align:center;}
+}
+@media(max-width:700px){
+  .fin-tabs{padding:0 10px;}
+  .fin-tab{padding:10px 12px;font-size:12px;}
+  .fin-table thead{display:none;}
+  .fin-table tbody tr{display:block;border:1px solid #f0f0f0;border-radius:10px;margin-bottom:10px;padding:12px;}
+  .fin-table tbody td{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f9f9f9;font-size:12px;}
+  .fin-table tbody td:last-child{border-bottom:none;}
+  .fin-table tbody td::before{content:attr(data-label);font-weight:800;color:#aaa;font-size:10px;text-transform:uppercase;}
+  .pgn{flex-direction:column;align-items:flex-start;}
+  .table-topbar{flex-direction:column;align-items:flex-start;}
+  .btn-dl{width:100%;justify-content:center;}
+}
+</style>
+
+<div class="bc"><a href="{{ url_for('dashboard.index') }}">Home</a> › <b>My Income</b></div>
+<div class="pg-title">My Income</div>
+
+<!-- TABS -->
+<div class="fin-tabs">
+  <a href="{{ url_for('finance.income_overview') }}" class="fin-tab">Income Overview</a>
+  <a href="{{ url_for('finance.income_statement') }}" class="fin-tab">Income Statement</a>
+  <a href="{{ url_for('finance.my_income') }}" class="fin-tab active">Income Details</a>
+</div>
+
+<!-- NOTICE -->
+<div class="notice">
+  <i class="fas fa-info-circle"></i>
+  <span>Your income details are updated every 24 hours. For discrepancies, please contact support within 7 days of the transaction.</span>
+</div>
+
+<div style="font-size:16px;font-weight:800;color:#1a1a1a;margin-bottom:14px;">Income Details</div>
+
+<!-- FILTER -->
+<div class="filter-card">
+  <form method="GET" action="{{ url_for('finance.my_income') }}">
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="filter-label">Transaction Date</span>
+        <div class="date-range">
+          <input type="date" name="date_from" value="{{ date_from }}">
+          <span style="color:#aaa;">—</span>
+          <input type="date" name="date_to" value="{{ date_to }}">
+          <span style="font-size:16px;cursor:pointer;">📅</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Transaction Type</span>
+        <select class="fsel" name="txn_type">
+          <option value="">Please Select</option>
+          <option value="product_revenue" {% if txn_type=='product_revenue' %}selected{% endif %}>Product Revenue</option>
+          <option value="shipping_fee" {% if txn_type=='shipping_fee' %}selected{% endif %}>Shipping Fee</option>
+          <option value="commission" {% if txn_type=='commission' %}selected{% endif %}>Commission</option>
+          <option value="refund" {% if txn_type=='refund' %}selected{% endif %}>Refund</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Order No / Order ID</span>
+        <input type="text" class="finp" name="order_search" placeholder="Search order..." value="{{ order_search }}">
+      </div>
+      <a href="{{ url_for('finance.my_income') }}" class="btn-rst">Reset</a>
+      <button type="submit" class="btn-sch"><i class="fas fa-search"></i> Search</button>
+    </div>
+  </form>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="summary-grid">
+  <div class="summary-item">
+    <div class="summary-item-label">Total Amount <span class="info-ico">ⓘ</span></div>
+    <div class="summary-item-val">BDT {{ "%.2f"|format(total_amount) }}</div>
+  </div>
+  <div class="summary-item">
+    <div class="summary-item-label">Revenue <span class="info-ico">ⓘ</span></div>
+    <div class="summary-item-val">BDT {{ "%.2f"|format(revenue) }}</div>
+  </div>
+  <div class="summary-item">
+    <div class="summary-item-label">Deductions <span class="info-ico">ⓘ</span></div>
+    <div class="summary-item-val">BDT {{ "%.2f"|format(deductions|abs) }}</div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="table-card">
+  <div class="table-topbar">
+    <div class="table-total">Total: <span>{{ total_count }}</span> transactions</div>
+    <a href="{{ url_for('finance.download_income') }}" class="btn-dl">
+      <i class="fas fa-download"></i> Download
+    </a>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table class="fin-table">
+      <thead>
+        <tr>
+          <th>Transaction Date</th>
+          <th>Fee Name</th>
+          <th>Statement No</th>
+          <th>Order Number</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if transactions %}
+          {% for t in transactions %}
+          <tr>
+            <td data-label="Date">
+              {{ t.transaction_date.strftime('%d %b %Y') if t.transaction_date else '—' }}
+            </td>
+            <td data-label="Fee Name">
+              <span class="fee-badge {% if t.amount > 0 %}fee-income{% elif t.amount < 0 %}fee-deduct{% else %}fee-neutral{% endif %}">
+                {{ t.fee_name or '—' }}
+              </span>
+            </td>
+            <td data-label="Statement No">
+              <span style="font-size:11px;color:#888;">{{ t.statement_number or '—' }}</span>
+            </td>
+            <td data-label="Order No">
+              {% if t.order_number %}
+                <div class="order-no">{{ t.order_number }}</div>
+              {% else %}—{% endif %}
+            </td>
+            <td data-label="Product">
+              {% if t.product_name %}
+                <div class="prod-name" title="{{ t.product_name }}">{{ t.product_name }}</div>
+              {% else %}—{% endif %}
+            </td>
+            <td data-label="Amount">
+              <span class="{% if t.amount > 0 %}amount-pos{% elif t.amount < 0 %}amount-neg{% else %}amount-zero{% endif %}">
+                {% if t.amount > 0 %}+{% endif %}BDT {{ "%.2f"|format(t.amount) }}
+              </span>
+            </td>
+            <td data-label="Comment">
+              <span style="font-size:11px;color:#888;">{{ t.comment or '—' }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <div>💰</div>
+                <div style="font-size:14px;font-weight:700;color:#ccc;margin-bottom:6px;">No transactions found</div>
+                <div style="font-size:12px;">Try changing the date range or filters</div>
+              </div>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  {% if total_pages > 1 %}
+  <div class="pgn">
+    <div class="pgn-info">
+      Page {{ page }} of {{ total_pages }} ({{ total_count }} total)
+    </div>
+    <div class="pgn-btns">
+      {% if page > 1 %}
+        <a href="?page={{ page-1 }}&date_from={{ date_from }}&date_to={{ date_to }}&txn_type={{ txn_type }}&order_search={{ order_search }}" class="pgn-btn">‹ Prev</a>
+      {% else %}
+        <span class="pgn-btn disabled">‹ Prev</span>
+      {% endif %}
+
+      {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+        <a href="?page={{ p }}&date_from={{ date_from }}&date_to={{ date_to }}&txn_type={{ txn_type }}&order_search={{ order_search }}"
+           class="pgn-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+      {% endfor %}
+
+      {% if page < total_pages %}
+        <a href="?page={{ page+1 }}&date_from={{ date_from }}&date_to={{ date_to }}&txn_type={{ txn_type }}&order_search={{ order_search }}" class="pgn-btn">Next ›</a>
+      {% else %}
+        <span class="pgn-btn disabled">Next ›</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

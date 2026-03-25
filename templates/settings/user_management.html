@@ -1,0 +1,209 @@
+ {% extends "base.html" %}
+{% block title %}User Management – IMX Trading{% endblock %}
+{% block content %}
+<style>
+.bc{font-size:12px;color:#999;margin-bottom:6px;}
+.bc b{color:#333;font-weight:700;}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.page-title{font-size:20px;font-weight:800;color:#1a1a1a;}
+.btn-grp{display:flex;gap:8px;}
+.btn-ol{padding:7px 14px;border:1.5px solid #f85606;color:#f85606;background:#fff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+.btn-ol:hover{background:#fff5f0;color:#f85606;}
+.tabs{display:flex;border-bottom:2px solid #f0f0f0;margin-bottom:16px;}
+.tab-lnk{padding:10px 20px;font-size:13px;font-weight:700;color:#777;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-2px;}
+.tab-lnk.active{color:#f85606;border-bottom-color:#f85606;}
+.card{background:#fff;border-radius:12px;border:1px solid #f0f0f0;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.filter-row{padding:14px 16px;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.fsel{padding:7px 26px 7px 10px;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;color:#555;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 8px center;appearance:none;min-width:96px;font-family:inherit;}
+.finp{padding:7px 10px;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;color:#555;min-width:140px;font-family:inherit;}
+.btn-rst{padding:7px 14px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:#555;text-decoration:none;}
+.btn-sch{padding:7px 18px;background:#f85606;border:none;border-radius:8px;font-size:12px;color:#fff;cursor:pointer;font-weight:700;}
+.btn-sch:hover{background:#e04400;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:#fafafa;}
+th{padding:11px 16px;text-align:left;font-size:12px;font-weight:800;color:#555;border-bottom:1px solid #f0f0f0;}
+td{padding:13px 16px;font-size:13px;color:#333;border-bottom:1px solid #f7f7f7;vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#fffaf8;}
+.role-lnk{color:#f85606;font-weight:700;font-size:12px;cursor:pointer;}
+.toggle-wrap{position:relative;display:inline-block;width:40px;height:22px;}
+.toggle-wrap input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#ddd;border-radius:22px;transition:.2s;}
+.toggle-slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked+.toggle-slider{background:#f85606;}
+input:checked+.toggle-slider:before{transform:translateX(18px);}
+.ok-icon{color:#22c55e;font-size:16px;}
+.act-mod{color:#f85606;font-weight:700;cursor:pointer;font-size:12px;margin-right:10px;background:none;border:none;padding:0;font-family:inherit;}
+.act-mod:hover{text-decoration:underline;}
+.act-del{color:#dc2626;font-weight:700;cursor:pointer;font-size:12px;background:none;border:none;padding:0;font-family:inherit;}
+.act-del:hover{text-decoration:underline;}
+.pgn{padding:12px 16px;display:flex;align-items:center;gap:8px;}
+.pg-btn{padding:5px 12px;border:1px solid #e0e0e0;border-radius:6px;font-size:12px;cursor:pointer;background:#fff;color:#555;font-weight:600;}
+.pg-btn:hover:not(:disabled){border-color:#f85606;color:#f85606;}
+.pg-btn:disabled{color:#ccc;cursor:not-allowed;}
+.pg-num{padding:5px 12px;border-radius:6px;font-size:12px;background:#f85606;color:#fff;font-weight:800;}
+.empty-td{text-align:center;color:#bbb;padding:40px!important;font-size:13px;}
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:2000;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:28px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,0.15);}
+.modal-title{font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:20px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:12px;font-weight:700;color:#666;margin-bottom:5px;}
+.fg input,.fg select{width:100%;padding:9px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;}
+.fg input:focus,.fg select:focus{border-color:#f85606;}
+.mfooter{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.btn-mcancel{padding:8px 18px;background:#f5f5f5;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#555;}
+.btn-msave{padding:8px 18px;background:#f85606;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-msave:hover{background:#e04400;}
+</style>
+
+<div class="bc">Homepage &gt; Setting &gt; <b>Manage Sub Accounts</b></div>
+<div class="page-hdr">
+  <div class="page-title">Manage Sub Accounts</div>
+  <div class="btn-grp">
+    <button class="btn-ol" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Sub Account</button>
+    <a href="{{ url_for('settings_bp.manage_roles') }}" class="btn-ol"><i class="fas fa-shield-alt"></i> Add New Role</a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}" style="margin-bottom:12px;">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div class="tabs">
+  <a href="{{ url_for('settings_bp.user_management') }}" class="tab-lnk active">Manage Sub Accounts</a>
+  <a href="{{ url_for('settings_bp.manage_roles') }}" class="tab-lnk">Manage Roles</a>
+</div>
+
+<div class="card">
+  <form method="GET" action="{{ url_for('settings_bp.user_management') }}">
+    <div class="filter-row">
+      <select class="fsel" name="role">
+        <option value="">Roles</option>
+        {% for r in all_roles %}
+          <option value="{{ r }}" {% if role_filter==r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+      <select class="fsel" name="status">
+        <option value="">Status</option>
+        <option value="active"   {% if status_filter=='active'   %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter=='inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+      <input class="finp" type="text" name="email" placeholder="Email" value="{{ email_filter }}">
+      <a href="{{ url_for('settings_bp.user_management') }}" class="btn-rst">Reset</a>
+      <button class="btn-sch" type="submit">Search</button>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Email</th><th>Roles</th><th>Status</th>
+        <th>Is Owner Account ⓘ</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for acc in sub_accounts %}
+      <tr>
+        <td>{{ acc.name if acc.name else '***' + acc.email[-3:] }}</td>
+        <td>{{ acc.email }}</td>
+        <td><span class="role-lnk">{{ acc.role }}</span></td>
+        <td>
+          <label class="toggle-wrap">
+            <input type="checkbox" {% if acc.status %}checked{% endif %}
+                   onchange="toggleAccount({{ acc.id }}, this)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td>{% if acc.is_owner %}<span class="ok-icon"><i class="fas fa-check-circle"></i></span>{% endif %}</td>
+        <td>
+          <button class="act-mod" onclick="openModifyModal({{ acc.id }},'{{ acc.name }}','{{ acc.email }}','{{ acc.role }}')">Modify</button>
+          <form method="POST" action="{{ url_for('settings_bp.delete_sub_account', acc_id=acc.id) }}"
+                style="display:inline;" onsubmit="return confirm('Delete this sub account?')">
+            <button class="act-del" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td class="empty-td" colspan="6">No sub accounts found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="pgn">
+    <button class="pg-btn" disabled>&#8249; Previous</button>
+    <span class="pg-num">1</span>
+    <button class="pg-btn" disabled>Next &#8250;</button>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="modal-title"><i class="fas fa-user-plus" style="color:#f85606;margin-right:8px;"></i>Add Sub Account</div>
+    <form method="POST" action="{{ url_for('settings_bp.add_sub_account') }}">
+      <div class="fg"><label>Name</label><input type="text" name="name" placeholder="Enter name"></div>
+      <div class="fg"><label>Email <span style="color:#dc2626">*</span></label><input type="email" name="email" placeholder="Enter email" required></div>
+      <div class="fg">
+        <label>Role <span style="color:#dc2626">*</span></label>
+        <select name="role" required>
+          <option value="">Select role</option>
+          {% for r in all_roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="mfooter">
+        <button type="button" class="btn-mcancel" onclick="closeModal('addModal')">Cancel</button>
+        <button type="submit" class="btn-msave"><i class="fas fa-check"></i> Add Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modify Modal -->
+<div class="modal-bg" id="modifyModal">
+  <div class="modal">
+    <div class="modal-title"><i class="fas fa-user-edit" style="color:#f85606;margin-right:8px;"></i>Modify Sub Account</div>
+    <form method="POST" id="modifyForm">
+      <div class="fg"><label>Name</label><input type="text" name="name" id="mod-name" placeholder="Name"></div>
+      <div class="fg"><label>Email <span style="color:#dc2626">*</span></label><input type="email" name="email" id="mod-email" required></div>
+      <div class="fg">
+        <label>Role <span style="color:#dc2626">*</span></label>
+        <select name="role" id="mod-role" required>
+          {% for r in all_roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="mfooter">
+        <button type="button" class="btn-mcancel" onclick="closeModal('modifyModal')">Cancel</button>
+        <button type="submit" class="btn-msave"><i class="fas fa-save"></i> Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openAddModal(){ document.getElementById('addModal').classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-bg').forEach(function(m){
+  m.addEventListener('click',function(e){ if(e.target===this) this.classList.remove('show'); });
+});
+function openModifyModal(id, name, email, role){
+  document.getElementById('mod-name').value  = name;
+  document.getElementById('mod-email').value = email;
+  document.getElementById('mod-role').value  = role;
+  document.getElementById('modifyForm').action = '/settings/user-management/modify/' + id;
+  document.getElementById('modifyModal').classList.add('show');
+}
+function toggleAccount(id, checkbox){
+  fetch('/settings/user-management/toggle/' + id, {method:'POST',
+    headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrf_token')}
+  }).catch(function(){ checkbox.checked = !checkbox.checked; });
+}
+function getCookie(name){
+  var m = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
+  return m ? m.pop() : '';
+}
+</script>
+{% endblock %}

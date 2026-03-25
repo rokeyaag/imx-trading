@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}IMX Trading{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:14px;}
+body{font-family:'Nunito',sans-serif;font-size:1rem;background:#f5f5f5;color:#333;line-height:1.5;}
+.app-wrapper{display:flex;min-height:100vh;}
+.hamburger{display:none;position:fixed;top:12px;left:12px;z-index:1001;background:#f85606;border:none;border-radius:8px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;color:white;font-size:18px;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:999;}
+.sidebar-overlay.show{display:block;}
+.sidebar{width:240px;min-height:100vh;background:white;border-right:1px solid #f0f0f0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:1000;transition:transform 0.28s ease;overflow-y:auto;overflow-x:hidden;}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid #f5f5f5;flex-shrink:0;}
+.logo-box{width:52px;height:52px;background:transparent;border-radius:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+.logo-box img{width:52px;height:52px;object-fit:contain;}
+.logo-name{font-size:14px;font-weight:900;color:#1a1a1a;line-height:1.2;}
+.logo-sub{font-size:18px;color:#FF4500;font-weight:600;}
+.sidebar-nav{flex:1;padding:8px 0;}
+.nav-group{display:flex;flex-direction:column;}
+.nav-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:13px;font-weight:700;color:#555;cursor:pointer;text-decoration:none;transition:all 0.15s;border-radius:0;gap:8px;}
+.nav-item:hover,.nav-item.active{background:#fff5f0;color:#f85606;}
+.nav-item.active{border-left:3px solid #f85606;}
+.nav-item-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+.nav-item-left span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-item i{width:18px;text-align:center;font-size:14px;flex-shrink:0;}
+.nav-chevron{font-size:11px;color:#bbb;transition:transform 0.2s;flex-shrink:0;}
+.nav-chevron.rotated{transform:rotate(180deg);}
+.nav-sub{display:none;flex-direction:column;background:#fafafa;border-left:3px solid #f0f0f0;margin-left:14px;}
+.nav-sub.open{display:flex;}
+.nav-sub-item{padding:8px 14px 8px 28px;font-size:12px;font-weight:600;color:#777;text-decoration:none;transition:all 0.15s;cursor:pointer;white-space:nowrap;}
+.nav-sub-item:hover{color:#f85606;background:#fff5f0;}
+.nav-sub-item.active-sub{color:#f85606;font-weight:700;}
+.sidebar-bottom{padding:12px 14px;border-top:1px solid #f5f5f5;flex-shrink:0;}
+.sidebar-lang{display:flex;align-items:center;gap:6px;font-size:12px;color:#888;margin-bottom:8px;cursor:pointer;}
+.sidebar-lang:hover{color:#f85606;}
+.sidebar-brand{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#f85606;}
+.main-content{margin-left:240px;flex:1;min-width:0;transition:margin-left 0.28s ease;}
+.content-body{padding:20px;padding-right:60px;}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;font-weight:600;}
+.alert-danger{background:#FEE2E2;color:#DC2626;}
+.alert-success{background:#D1FAE5;color:#065F46;}
+.right-bar{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:998;display:flex;flex-direction:column;align-items:center;background:white;border-radius:12px 0 0 12px;box-shadow:-2px 0 12px rgba(0,0,0,0.08);border:1px solid #f0f0f0;border-right:none;overflow:hidden;}
+.rb-item{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:all 0.15s;color:#555;font-size:18px;text-decoration:none;line-height:1;}
+.rb-item:last-child{border-bottom:none;}
+.rb-item:hover{background:#fff5f0;color:#f85606;}
+.rb-badge{position:absolute;top:6px;right:6px;background:#f85606;color:white;border-radius:99px;font-size:9px;font-weight:800;padding:1px 4px;min-width:14px;text-align:center;line-height:1.4;}
+.rb-divider{width:28px;height:1px;background:#f0f0f0;margin:0;}
+.rb-flag-img{width:28px;height:20px;border-radius:3px;object-fit:cover;box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+.rb-item.selected{background:#fff5f0;box-shadow:inset 2px 0 0 #f85606;}
+.rb-item.font-active{background:#f85606!important;color:white!important;font-weight:900!important;}
+.rb-item.font-btn{font-size:13px;font-weight:800;color:#555;}
+.rb-chatbot{background:linear-gradient(135deg,#f85606,#ff8c00);color:white!important;font-size:18px;}
+.rb-chatbot:hover{background:linear-gradient(135deg,#e04400,#f85606);opacity:0.9;}
+.chatbot-popup{position:fixed;bottom:80px;right:56px;width:280px;background:white;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,0.15);border:1px solid #f0f0f0;z-index:1002;display:none;}
+.chatbot-popup.show{display:block;}
+.chatbot-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#f85606;border-radius:14px 14px 0 0;color:white;font-size:14px;font-weight:800;}
+.chatbot-header button{background:none;border:none;color:white;font-size:16px;cursor:pointer;opacity:0.8;}
+.chatbot-body{padding:24px 16px;}
+.chatbot-coming{text-align:center;padding:12px 0;}
+@media(max-width:600px){.right-bar{display:none;}}
+@media(max-width:900px){
+  .hamburger{display:flex;}
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main-content{margin-left:0;}
+  .content-body{padding:56px 12px 12px;}
+}
+@media(max-width:600px){.content-body{padding:52px 8px 8px;}}
+</style>
+</head>
+<body>
+<button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-box">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo">
+      </div>
+      <div>
+        <div class="logo-name">IMX Trading</div>
+        <div class="logo-sub">Seller Center</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+          <div class="nav-item-left"><i class="fas fa-th-large"></i><span>Dashboard</span></div>
+        </a>
+        <div class="nav-item has-sub {% if request.endpoint and 'products' in request.endpoint %}active{% endif %}" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-box-open"></i><span>Products</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub {% if request.endpoint and 'products' in request.endpoint %}open{% endif %}">
+          <a href="{{ url_for('products.list_products') }}" class="nav-sub-item">Manage Products</a>
+          <a href="{{ url_for('products.add_product') }}" class="nav-sub-item">Add Products</a>
+          <a href="#" class="nav-sub-item">Media Center</a>
+          <a href="#" class="nav-sub-item">Fulfilment by IMX</a>
+          <a href="#" class="nav-sub-item">Brand Management</a>
+          <a href="#" class="nav-sub-item">Opportunity Center</a>
+          <a href="#" class="nav-sub-item">Pricing Optimizer</a>
+        </div>
+        <div class="nav-item has-sub {% if request.endpoint and 'assortment' in request.endpoint %}active{% endif %}" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-chart-line"></i><span>Assortment Growth</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub {% if request.endpoint and 'assortment' in request.endpoint %}open{% endif %}">
+         <a href="/assortment/growth-center" class="nav-sub-item ...">Assortment Growth Center</a>
+          <a href="#" class="nav-sub-item">Growth Tools</a>
+          <a href="#" class="nav-sub-item">Insights</a>
+        </div>
+        <div class="nav-item has-sub {% if request.endpoint and 'orders' in request.endpoint %}active{% endif %}" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-shopping-bag"></i><span>Orders and Reviews</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub {% if request.endpoint and 'orders' in request.endpoint %}open{% endif %}">
+          <a href="{{ url_for('orders_bp.list_orders') }}" class="nav-sub-item">Order Management</a>
+          <a href="{{ url_for('orders_bp.return_orders') }}" class="nav-sub-item">Return Orders</a>
+          <a href="{{ url_for('orders_bp.reviews') }}" class="nav-sub-item">Reviews</a>
+        </div>
+        <div class="nav-item has-sub" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-bullseye"></i><span>Marketing Center</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub">
+          <a href="#" class="nav-sub-item">Campaigns</a>
+          <a href="#" class="nav-sub-item">Vouchers</a>
+        </div>
+        <div class="nav-item has-sub" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-lightbulb"></i><span>Marketing Solutions</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub">
+          <a href="#" class="nav-sub-item">Sponsored Ads</a>
+          <a href="#" class="nav-sub-item">Bundles</a>
+        </div>
+        <div class="nav-item has-sub" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-chart-bar"></i><span>Data Insight</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub">
+          <a href="#" class="nav-sub-item">Sales Report</a>
+          <a href="#" class="nav-sub-item">Traffic</a>
+        </div>
+        <div class="nav-item has-sub" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-graduation-cap"></i><span>Learn and Grow</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub">
+          <a href="#" class="nav-sub-item">University</a>
+          <a href="#" class="nav-sub-item">Tutorials</a>
+        </div>
+        <div class="nav-item has-sub" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-store"></i><span>Store</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub">
+          <a href="#" class="nav-sub-item">Store Profile</a>
+          <a href="#" class="nav-sub-item">Decoration</a>
+        </div>
+        <div class="nav-item has-sub {% if request.endpoint and 'finance' in request.endpoint %}active{% endif %}" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-wallet"></i><span>Finance</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub {% if request.endpoint and 'finance' in request.endpoint %}open{% endif %}">
+          <a href="{{ url_for('finance.my_income') }}" class="nav-sub-item {% if request.endpoint == 'finance.my_income' %}active-sub{% endif %}">MyIncome</a>
+          <a href="#" class="nav-sub-item">Transactions</a>
+        </div>
+        <div class="nav-item has-sub {% if request.endpoint and 'settings_bp' in (request.endpoint or '') and request.endpoint not in ['settings_bp.user_management','settings_bp.manage_roles','settings_bp.account_settings','settings_bp.chat_settings'] %}active{% endif %}" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-cog"></i><span>Setting and Support</span></div>
+          <i class="fas fa-chevron-down nav-chevron"></i>
+        </div>
+        <div class="nav-sub {% if request.endpoint and 'settings_bp' in (request.endpoint or '') and request.endpoint not in ['settings_bp.user_management','settings_bp.manage_roles','settings_bp.account_settings','settings_bp.chat_settings'] %}open{% endif %}">
+          <a href="{{ url_for('settings_bp.index') }}" class="nav-sub-item {% if request.endpoint == 'settings_bp.index' %}active-sub{% endif %}">Settings</a>
+          <a href="{{ url_for('settings_bp.profile') }}" class="nav-sub-item {% if request.endpoint == 'settings_bp.profile' %}active-sub{% endif %}">Account Settings</a>
+          <a href="#" class="nav-sub-item">Help Center</a>
+        </div>
+        <div class="nav-item has-sub {% if request.endpoint in ['settings_bp.user_management','settings_bp.manage_roles','settings_bp.account_settings','settings_bp.chat_settings'] %}active{% endif %}" onclick="toggleNav(this)">
+          <div class="nav-item-left"><i class="fas fa-user"></i><span>My Account</span></div>
+          <i class="fas fa-chevron-down nav-chevron {% if request.endpoint in ['settings_bp.user_management','settings_bp.manage_roles','settings_bp.account_settings','settings_bp.chat_settings'] %}rotated{% endif %}"></i>
+        </div>
+        <div class="nav-sub {% if request.endpoint in ['settings_bp.user_management','settings_bp.manage_roles','settings_bp.account_settings','settings_bp.chat_settings'] %}open{% endif %}">
+          <a href="{{ url_for('settings_bp.profile') }}" class="nav-sub-item">Settings</a>
+          <a href="{{ url_for('settings_bp.user_management') }}" class="nav-sub-item {% if request.endpoint in ['settings_bp.user_management','settings_bp.manage_roles'] %}active-sub{% endif %}">User Management</a>
+          <a href="{{ url_for('settings_bp.account_settings') }}" class="nav-sub-item {% if request.endpoint == 'settings_bp.account_settings' %}active-sub{% endif %}">Account Settings</a>
+          <a href="{{ url_for('settings_bp.chat_settings') }}" class="nav-sub-item {% if request.endpoint == 'settings_bp.chat_settings' %}active-sub{% endif %}">Chat Settings</a>
+          <a href="{{ url_for('auth_bp.logout') }}" class="nav-sub-item" style="color:#dc2626;">Logout</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-lang" onclick="toggleLanguage()" id="langToggle">
+        <i class="fas fa-globe"></i>
+        <span id="langLabel">English</span>
+        <i class="fas fa-exchange-alt" style="font-size:10px;margin-left:auto;"></i>
+      </div>
+      <div class="sidebar-brand">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" style="width:24px;height:24px;object-fit:contain;">
+  <span style="font-size:18px;font-weight:900;color:#e84000;">IMX Trading</span>
+</div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="content-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<div class="right-bar">
+  <a class="rb-item rb-chatbot" href="/chatbot" title="AI Chatbot">🤖</a>
+  <div class="rb-divider"></div>
+  <a class="rb-item" href="#" title="Messages">💬<span class="rb-badge">2</span></a>
+  <a class="rb-item" href="#" title="Notifications">🔔<span class="rb-badge">1</span></a>
+  <a class="rb-item" href="#" title="Profile">👤</a>
+  <div class="rb-divider"></div>
+  <a class="rb-item" href="{{ url_for('settings_bp.profile') }}" title="Settings">⚙️</a>
+  <a class="rb-item" href="#" title="Edit">✏️</a>
+  <div class="rb-divider"></div>
+  <a class="rb-item flag-btn" href="#" data-country="pk" title="Pakistan" onclick="selectCountry(this,'pk');return false;"><img src="https://flagcdn.com/h20/pk.png" class="rb-flag-img" onerror="this.outerHTML='🇵🇰'"></a>
+  <a class="rb-item flag-btn" href="#" data-country="bd" title="Bangladesh" onclick="selectCountry(this,'bd');return false;"><img src="https://flagcdn.com/h20/bd.png" class="rb-flag-img" onerror="this.outerHTML='🇧🇩'"></a>
+  <a class="rb-item flag-btn" href="#" data-country="mm" title="Myanmar" onclick="selectCountry(this,'mm');return false;"><img src="https://flagcdn.com/h20/mm.png" class="rb-flag-img" onerror="this.outerHTML='🇲🇲'"></a>
+  <a class="rb-item flag-btn" href="#" data-country="np" title="Nepal" onclick="selectCountry(this,'np');return false;"><img src="https://flagcdn.com/h20/np.png" class="rb-flag-img" onerror="this.outerHTML='🇳🇵'"></a>
+  <a class="rb-item flag-btn" href="#" data-country="lk" title="Sri Lanka" onclick="selectCountry(this,'lk');return false;"><img src="https://flagcdn.com/h20/lk.png" class="rb-flag-img" onerror="this.outerHTML='🇱🇰'"></a>
+  <div class="rb-divider"></div>
+  <a class="rb-item" href="#" title="App Settings">🎛️</a>
+  <a class="rb-item" href="#" title="Tools">🔧</a>
+  <div class="rb-divider"></div>
+  <a class="rb-item font-btn font-btn-down" href="#" title="Decrease Font" onclick="changeFontSize(-1);return false;">A<span style="font-size:9px;vertical-align:super;">-</span></a>
+  <a class="rb-item font-btn font-btn-reset font-active" href="#" title="Reset Font (Default)" onclick="changeFontSize(0);return false;">A</a>
+  <a class="rb-item font-btn font-btn-up" href="#" title="Increase Font" onclick="changeFontSize(1);return false;">A<span style="font-size:9px;vertical-align:super;">+</span></a>
+</div>
+<div class="chatbot-popup" id="chatbotPopup">
+  <div class="chatbot-header">
+    <span>🤖 IMX AI Assistant</span>
+    <button onclick="document.getElementById('chatbotPopup').classList.remove('show')">✕</button>
+  </div>
+  <div class="chatbot-body">
+    <div class="chatbot-coming">
+      <div style="font-size:48px;margin-bottom:12px;">🚀</div>
+      <div style="font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:6px;">Coming Soon!</div>
+      <div style="font-size:13px;color:#888;line-height:1.6;">IMX AI Chatbot শীঘ্রই আসছে।<br>আপনার সব প্রশ্নের উত্তর দেবে।</div>
+    </div>
+  </div>
+</div>
+<script>
+function toggleNav(el){var sub=el.nextElementSibling;var chevron=el.querySelector('.nav-chevron');var isOpen=sub.classList.contains('open');document.querySelectorAll('.nav-sub.open').forEach(function(s){s.classList.remove('open');});document.querySelectorAll('.nav-chevron.rotated').forEach(function(c){c.classList.remove('rotated');});if(!isOpen){sub.classList.add('open');if(chevron)chevron.classList.add('rotated');}}
+function changeFontSize(dir){var current=parseFloat(localStorage.getItem('imx_fontsize')||14);if(dir===0)current=14;else if(dir===1)current=Math.min(current+1,18);else if(dir===-1)current=Math.max(current-1,11);document.documentElement.style.fontSize=current+'px';localStorage.setItem('imx_fontsize',current);document.querySelectorAll('.font-btn').forEach(function(b){b.classList.remove('font-active');});if(dir===0)document.querySelector('.font-btn-reset').classList.add('font-active');else if(dir===1)document.querySelector('.font-btn-up').classList.add('font-active');else if(dir===-1)document.querySelector('.font-btn-down').classList.add('font-active');}
+function selectCountry(el,code){document.querySelectorAll('.flag-btn').forEach(function(b){b.classList.remove('selected');});el.classList.add('selected');localStorage.setItem('imx_country',code);}
+(function(){var savedFont=parseFloat(localStorage.getItem('imx_fontsize')||14);document.documentElement.style.fontSize=savedFont+'px';document.querySelectorAll('.font-btn').forEach(function(b){b.classList.remove('font-active');});if(savedFont<14)document.querySelector('.font-btn-down')&&document.querySelector('.font-btn-down').classList.add('font-active');else if(savedFont>14)document.querySelector('.font-btn-up')&&document.querySelector('.font-btn-up').classList.add('font-active');else document.querySelector('.font-btn-reset')&&document.querySelector('.font-btn-reset').classList.add('font-active');var savedCountry=localStorage.getItem('imx_country');if(savedCountry){var flagBtn=document.querySelector('.flag-btn[data-country="'+savedCountry+'"]');if(flagBtn)flagBtn.classList.add('selected');}})();
+function showChatbot(e){e.preventDefault();document.getElementById('chatbotPopup').classList.toggle('show');}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('show');}
+document.querySelectorAll('.nav-sub-item').forEach(function(item){item.addEventListener('click',function(){if(window.innerWidth<=900)closeSidebar();});});
+var translations={en:{'Dashboard':'Dashboard','Products':'Products','Manage Products':'Manage Products','Add Products':'Add Products','Media Center':'Media Center','Fulfilment by IMX':'Fulfilment by IMX','Brand Management':'Brand Management','Opportunity Center':'Opportunity Center','Pricing Optimizer':'Pricing Optimizer','Assortment Growth':'Assortment Growth','Growth Tools':'Growth Tools','Insights':'Insights','Orders and Reviews':'Orders and Reviews','Order Management':'Order Management','Return Orders':'Return Orders','Reviews':'Reviews','Marketing Center':'Marketing Center','Campaigns':'Campaigns','Vouchers':'Vouchers','Marketing Solutions':'Marketing Solutions','Sponsored Ads':'Sponsored Ads','Bundles':'Bundles','Data Insight':'Data Insight','Sales Report':'Sales Report','Traffic':'Traffic','Learn and Grow':'Learn and Grow','University':'University','Tutorials':'Tutorials','Store':'Store','Store Profile':'Store Profile','Decoration':'Decoration','Finance':'Finance','MyIncome':'MyIncome','Transactions':'Transactions','Setting and Support':'Setting and Support','Account Settings':'Account Settings','Help Center':'Help Center','My Account':'My Account','Settings':'Settings','User Management':'User Management','Chat Settings':'Chat Settings','Logout':'Logout','Seller Center':'Seller Center'},bn:{'Dashboard':'ড্যাশবোর্ড','Products':'পণ্য','Manage Products':'পণ্য পরিচালনা','Add Products':'পণ্য যোগ করুন','Media Center':'মিডিয়া সেন্টার','Fulfilment by IMX':'আইএমএক্স ফুলফিলমেন্ট','Brand Management':'ব্র্যান্ড ম্যানেজমেন্ট','Opportunity Center':'অপর্চুনিটি সেন্টার','Pricing Optimizer':'মূল্য অপ্টিমাইজার','Assortment Growth':'অ্যাসর্টমেন্ট গ্রোথ','Growth Tools':'গ্রোথ টুলস','Insights':'ইনসাইটস','Orders and Reviews':'অর্ডার ও রিভিউ','Order Management':'অর্ডার ম্যানেজমেন্ট','Return Orders':'রিটার্ন অর্ডার','Reviews':'রিভিউ','Marketing Center':'মার্কেটিং সেন্টার','Campaigns':'ক্যাম্পেইন','Vouchers':'ভাউচার','Marketing Solutions':'মার্কেটিং সলিউশন','Sponsored Ads':'স্পনসর্ড বিজ্ঞাপন','Bundles':'বান্ডেল','Data Insight':'ডেটা ইনসাইট','Sales Report':'বিক্রয় রিপোর্ট','Traffic':'ট্রাফিক','Learn and Grow':'শিখুন ও বাড়ুন','University':'বিশ্ববিদ্যালয়','Tutorials':'টিউটোরিয়াল','Store':'স্টোর','Store Profile':'স্টোর প্রোফাইল','Decoration':'সাজসজ্জা','Finance':'অর্থ','MyIncome':'আমার আয়','Transactions':'লেনদেন','Setting and Support':'সেটিং ও সাপোর্ট','Account Settings':'অ্যাকাউন্ট সেটিং','Help Center':'হেল্প সেন্টার','My Account':'আমার অ্যাকাউন্ট','Settings':'সেটিংস','User Management':'ইউজার ম্যানেজমেন্ট','Chat Settings':'চ্যাট সেটিংস','Logout':'লগআউট','Seller Center':'সেলার সেন্টার'}};
+var currentLang=localStorage.getItem('imx_lang')||'en';
+function applyLanguage(lang){var dict=translations[lang];document.querySelectorAll('.nav-item-left span').forEach(function(el){var en=el.getAttribute('data-en')||el.textContent.trim();if(!el.getAttribute('data-en'))el.setAttribute('data-en',en);if(dict[en])el.textContent=dict[en];});document.querySelectorAll('.nav-sub-item').forEach(function(el){var en=el.getAttribute('data-en')||el.textContent.trim();if(!el.getAttribute('data-en'))el.setAttribute('data-en',en);if(dict[en])el.textContent=dict[en];});var logoSub=document.querySelector('.logo-sub');if(logoSub){var en=logoSub.getAttribute('data-en')||logoSub.textContent.trim();if(!logoSub.getAttribute('data-en'))logoSub.setAttribute('data-en',en);if(dict[en])logoSub.textContent=dict[en];}document.getElementById('langLabel').textContent=lang==='bn'?'বাংলা':'English';currentLang=lang;localStorage.setItem('imx_lang',lang);}
+function toggleLanguage(){applyLanguage(currentLang==='en'?'bn':'en');}
+(function(){applyLanguage(currentLang);})();
+</script>
+</body>
+</html>

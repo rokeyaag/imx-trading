@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Manage Roles – IMX Trading{% endblock %}
+{% block content %}
+<style>
+.bc{font-size:12px;color:#999;margin-bottom:6px;}
+.bc b{color:#333;font-weight:700;}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.page-title{font-size:20px;font-weight:800;color:#1a1a1a;}
+.btn-ol{padding:7px 14px;border:1.5px solid #f85606;color:#f85606;background:#fff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+.btn-ol:hover{background:#fff5f0;color:#f85606;}
+.tabs{display:flex;border-bottom:2px solid #f0f0f0;margin-bottom:16px;}
+.tab-lnk{padding:10px 20px;font-size:13px;font-weight:700;color:#777;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-2px;}
+.tab-lnk.active{color:#f85606;border-bottom-color:#f85606;}
+.card{background:#fff;border-radius:12px;border:1px solid #f0f0f0;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:#fafafa;}
+th{padding:12px 20px;text-align:left;font-size:12px;font-weight:800;color:#555;border-bottom:1px solid #f0f0f0;}
+td{padding:16px 20px;font-size:13px;color:#333;border-bottom:1px solid #f7f7f7;vertical-align:top;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#fffaf8;}
+.role-name{font-weight:700;color:#1a1a1a;font-size:13px;}
+.role-desc{font-size:13px;color:#555;line-height:1.6;}
+.view-perm{color:#f85606;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}
+.view-perm:hover{text-decoration:underline;}
+.custom-badge{display:inline-block;font-size:10px;font-weight:700;background:#fff5f0;color:#f85606;border:1px solid #ffd0b8;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:middle;}
+.del-btn{color:#dc2626;font-weight:700;font-size:12px;background:none;border:none;cursor:pointer;padding:0;font-family:inherit;margin-left:10px;}
+.del-btn:hover{text-decoration:underline;}
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:2000;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:28px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,0.15);}
+.modal-title{font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:20px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:12px;font-weight:700;color:#666;margin-bottom:5px;}
+.fg input,.fg textarea{width:100%;padding:9px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;}
+.fg input:focus,.fg textarea:focus{border-color:#f85606;}
+.fg textarea{min-height:80px;resize:vertical;}
+.mfooter{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.btn-mcancel{padding:8px 18px;background:#f5f5f5;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#555;}
+.btn-msave{padding:8px 18px;background:#f85606;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-msave:hover{background:#e04400;}
+</style>
+
+<div class="bc">Homepage &gt; Setting &gt; <b>Manage Sub Accounts</b></div>
+<div class="page-hdr">
+  <div class="page-title">Manage Sub Accounts</div>
+  <div style="display:flex;gap:8px;">
+    <a href="{{ url_for('settings_bp.user_management') }}" class="btn-ol"><i class="fas fa-users"></i> Add Sub Account</a>
+    <button class="btn-ol" onclick="document.getElementById('addRoleModal').classList.add('show')"><i class="fas fa-plus"></i> Add New Role</button>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}" style="margin-bottom:12px;">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div class="tabs">
+  <a href="{{ url_for('settings_bp.user_management') }}" class="tab-lnk">Manage Sub Accounts</a>
+  <a href="{{ url_for('settings_bp.manage_roles') }}" class="tab-lnk active">Manage Roles</a>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Roles</th><th>Role Description</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for role in default_roles %}
+      <tr>
+        <td><div class="role-name">{{ role.name }}</div></td>
+        <td><div class="role-desc">{{ role.description }}</div></td>
+        <td><span class="view-perm">View Permission</span></td>
+      </tr>
+      {% endfor %}
+      {% for role in custom_roles %}
+      <tr>
+        <td>
+          <div class="role-name">{{ role.name }}<span class="custom-badge">Custom</span></div>
+        </td>
+        <td><div class="role-desc">{{ role.description or '—' }}</div></td>
+        <td>
+          <span class="view-perm">View Permission</span>
+          <form method="POST" action="{{ url_for('settings_bp.delete_role', role_id=role.id) }}"
+                style="display:inline;" onsubmit="return confirm('Delete this role?')">
+            <button class="del-btn" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Add Role Modal -->
+<div class="modal-bg" id="addRoleModal">
+  <div class="modal">
+    <div class="modal-title"><i class="fas fa-shield-alt" style="color:#f85606;margin-right:8px;"></i>Add New Role</div>
+    <form method="POST" action="{{ url_for('settings_bp.add_role') }}">
+      <div class="fg"><label>Role Name <span style="color:#dc2626">*</span></label><input type="text" name="name" placeholder="e.g. Finance Manager" required></div>
+      <div class="fg"><label>Description</label><textarea name="description" placeholder="Describe what this role can do..."></textarea></div>
+      <div class="mfooter">
+        <button type="button" class="btn-mcancel" onclick="document.getElementById('addRoleModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="btn-msave"><i class="fas fa-plus"></i> Create Role</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('addRoleModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+</script>
+{% endblock %}

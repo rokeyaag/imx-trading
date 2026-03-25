@@ -1,0 +1,376 @@
+﻿{% extends "base.html" %}
+{% block title %}Dashboard - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  /* TOPBAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .welcome-txt{font-size:16px;color:#555;font-weight:600;}
+  .welcome-txt b{color:#f85606;}
+  .topbar-right{display:flex;align-items:center;gap:10px;}
+  .topbar-avatar{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#333;}
+  .avatar-circle{width:32px;height:32px;border-radius:50%;background:#f85606;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;}
+  .topbar-icons{display:flex;align-items:center;gap:4px;}
+  .top-icon-btn{position:relative;width:36px;height:36px;border-radius:50%;border:none;background:#f5f5f5;color:#555;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+  .top-icon-btn:hover{background:#fff5f0;color:#f85606;}
+  .top-badge{position:absolute;top:-2px;right:-2px;background:#f85606;color:white;border-radius:99px;font-size:9px;font-weight:800;padding:1px 5px;min-width:16px;text-align:center;}
+
+  /* MAIN LAYOUT */
+  .dash-layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start;}
+
+  /* STORE CARD */
+  .store-card{background:white;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+  .store-info{display:flex;align-items:center;gap:14px;}
+  .store-icon{width:52px;height:52px;background:#f5f5f5;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid #eee;}
+  .store-name{font-size:20px;font-weight:900;color:#1a1a1a;}
+  .store-sub{font-size:12px;color:#aaa;margin-top:2px;}
+  .store-btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-add-prod{padding:9px 18px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+  .btn-add-prod:hover{background:#e04400;}
+  .btn-view-orders{padding:9px 18px;background:white;color:#333;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;text-decoration:none;}
+  .btn-view-orders:hover{border-color:#f85606;color:#f85606;}
+
+  /* STATS GRID */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+  .stat-card{background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.05);display:flex;align-items:center;gap:14px;}
+  .stat-icon{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+  .stat-icon.orange{background:#fff5f0;}
+  .stat-icon.green{background:#f0fdf4;}
+  .stat-icon.blue{background:#eff6ff;}
+  .stat-icon.purple{background:#faf5ff;}
+  .stat-val{font-size:20px;font-weight:900;color:#1a1a1a;line-height:1.1;}
+  .stat-lbl{font-size:12px;color:#888;font-weight:600;margin-top:2px;}
+  .stat-sub{font-size:11px;margin-top:3px;font-weight:700;}
+  .stat-sub.orange{color:#f85606;}
+  .stat-sub.green{color:#22c55e;}
+  .stat-sub.blue{color:#3b82f6;}
+  .stat-sub.purple{color:#a855f7;}
+
+  /* SECTION CARD */
+  .section-card{background:white;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .section-title{font-size:15px;font-weight:800;color:#1a1a1a;}
+  .section-links{display:flex;align-items:center;gap:12px;}
+  .section-link{font-size:13px;color:#f85606;font-weight:700;text-decoration:none;cursor:pointer;}
+  .section-link:hover{text-decoration:underline;}
+
+  /* MY ORDER */
+  .order-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #f0f0f0;border-radius:10px;overflow:hidden;}
+  .order-stat{padding:20px;text-align:center;border-right:1px solid #f0f0f0;}
+  .order-stat:last-child{border-right:none;}
+  .order-stat-val{font-size:24px;font-weight:900;color:#f85606;cursor:pointer;}
+  .order-stat-val.black{color:#1a1a1a;}
+  .order-stat-lbl{font-size:12px;color:#888;margin-top:4px;font-weight:600;cursor:pointer;}
+  .order-stat-lbl:hover,.order-stat-val:hover{color:#f85606;}
+
+  /* ACCOUNT HEALTH */
+  .health-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .health-card{border:1px solid #f0f0f0;border-radius:10px;padding:14px;}
+  .health-title{font-size:12px;font-weight:800;color:#555;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+  .health-val{font-size:26px;font-weight:900;color:#1a1a1a;}
+  .health-status{font-size:13px;font-weight:700;margin-top:4px;}
+  .health-status.good{color:#22c55e;}
+  .health-desc{font-size:11px;color:#aaa;margin-top:6px;line-height:1.5;}
+  .ovl-card{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px;font-size:13px;color:#1e40af;line-height:1.6;}
+  .ovl-link{color:#2563eb;font-weight:700;text-decoration:none;}
+
+  /* UNIVERSITY */
+  .uni-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .uni-card{border-radius:10px;padding:18px 14px;text-align:center;cursor:pointer;transition:opacity 0.15s;color:white;font-size:13px;font-weight:800;line-height:1.4;}
+  .uni-card:hover{opacity:0.9;}
+  .uni-card .uni-icon{font-size:28px;margin-bottom:8px;}
+  .uni-card.orange{background:#f85606;}
+  .uni-card.blue{background:#3b82f6;}
+  .uni-card.green{background:#22c55e;}
+  .uni-card.purple{background:#a855f7;}
+  .uni-sub{font-size:11px;color:#aaa;margin-bottom:10px;}
+
+  /* TOOLKIT */
+  .toolkit-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;}
+  .toolkit-scroll::-webkit-scrollbar{height:4px;}
+  .toolkit-scroll::-webkit-scrollbar-thumb{background:#f0f0f0;border-radius:99px;}
+  .toolkit-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;min-width:72px;}
+  .toolkit-icon{width:52px;height:52px;border-radius:12px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #eee;transition:all 0.15s;}
+  .toolkit-item:hover .toolkit-icon{background:#fff5f0;border-color:#f85606;}
+  .toolkit-lbl{font-size:11px;color:#555;font-weight:700;text-align:center;line-height:1.3;}
+
+  /* RIGHT PANEL */
+  .right-panel{display:flex;flex-direction:column;gap:14px;}
+  .notif-card{background:white;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+  .notif-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .notif-title{font-size:14px;font-weight:800;color:#1a1a1a;}
+  .notif-more{font-size:12px;color:#f85606;font-weight:700;cursor:pointer;}
+  .notif-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f9f9f9;}
+  .notif-item:last-child{border-bottom:none;}
+  .notif-ico{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .notif-ico.green{background:#d1fae5;}
+  .notif-ico.red{background:#fee2e2;}
+  .notif-ico.orange{background:#fff5f0;}
+  .notif-txt{font-size:13px;font-weight:700;color:#1a1a1a;line-height:1.3;}
+  .notif-sub{font-size:11px;color:#aaa;margin-top:2px;}
+
+  .summary-card{background:white;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+  .summary-title{font-size:14px;font-weight:800;color:#1a1a1a;margin-bottom:12px;}
+  .summary-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f9f9f9;font-size:13px;}
+  .summary-row:last-child{border-bottom:none;}
+  .summary-label{display:flex;align-items:center;gap:8px;font-weight:600;color:#555;}
+  .sum-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .sum-dot.blue{background:#3b82f6;}
+  .sum-dot.green{background:#22c55e;}
+  .sum-dot.teal{background:#14b8a6;}
+  .sum-dot.red{background:#ef4444;}
+  .summary-val{font-weight:800;color:#1a1a1a;}
+
+  .panel-footer{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.05);text-align:center;}
+  .footer-links{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:6px;}
+  .footer-link{font-size:12px;color:#f85606;font-weight:700;text-decoration:none;}
+  .footer-link:hover{text-decoration:underline;}
+  .footer-copy{font-size:11px;color:#aaa;}
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){
+    .dash-layout{grid-template-columns:1fr;}
+    .right-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .panel-footer{grid-column:1/-1;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .uni-cards{grid-template-columns:repeat(2,1fr);}
+  }
+  @media(max-width:700px){
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .order-stats{grid-template-columns:1fr;}
+    .order-stat{border-right:none;border-bottom:1px solid #f0f0f0;}
+    .order-stat:last-child{border-bottom:none;}
+    .health-grid{grid-template-columns:1fr;}
+    .uni-cards{grid-template-columns:repeat(2,1fr);}
+    .right-panel{grid-template-columns:1fr;}
+    .store-card{flex-direction:column;align-items:flex-start;}
+    .store-btns{width:100%;}
+    .btn-add-prod,.btn-view-orders{flex:1;text-align:center;justify-content:center;}
+    .topbar{flex-direction:column;align-items:flex-start;}
+  }
+  @media(max-width:480px){
+    .stats-grid{grid-template-columns:1fr 1fr;}
+    .stat-val{font-size:16px;}
+    .uni-cards{grid-template-columns:1fr 1fr;}
+  }
+</style>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="welcome-txt">Welcome back, <b>{{ user.username }} 👋</b></div>
+  <div class="topbar-right">
+    <div class="topbar-icons">
+      <button class="top-icon-btn"><i class="fas fa-comment"></i><span class="top-badge">2</span></button>
+      <button class="top-icon-btn"><i class="fas fa-bell"></i><span class="top-badge">1</span></button>
+      <button class="top-icon-btn"><i class="fas fa-user"></i></button>
+      <button class="top-icon-btn"><i class="fas fa-cog"></i></button>
+      <button class="top-icon-btn"><i class="fas fa-pen"></i></button>
+    </div>
+    <div class="topbar-avatar">
+      <div class="avatar-circle">{{ user.username[0]|upper }}</div>
+      <span>{{ user.username }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="dash-layout">
+  <!-- LEFT -->
+  <div>
+    <!-- STORE CARD -->
+    <div class="store-card">
+      <div class="store-info">
+         <div class="store-icon" style="background:transparent;border:none;">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" style="width:52px;height:52px;object-fit:contain;">
+</div>
+        <div>
+          <div class="store-name">IMX TRADING</div>
+          <div class="store-sub">Seller Center • Bangladesh</div>
+        </div>
+      </div>
+      <div class="store-btns">
+        <a href="{{ url_for('products.add_product') }}" class="btn-add-prod">＋ Add Product</a>
+        <a href="{{ url_for('orders_bp.list_orders') }}" class="btn-view-orders">View Orders</a>
+      </div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon orange">📦</div>
+        <div>
+          <div class="stat-val">{{ total_orders }}</div>
+          <div class="stat-lbl">Total Orders</div>
+          <div class="stat-sub orange">↑ All time</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🏷</div>
+        <div>
+          <div class="stat-val">{{ total_products }}</div>
+          <div class="stat-lbl">Total Products</div>
+          <div class="stat-sub green">↑ Active</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">💰</div>
+        <div>
+          <div class="stat-val">৳{{ "{:,.0f}".format(total_revenue) }}</div>
+          <div class="stat-lbl">Total Revenue</div>
+          <div class="stat-sub blue">↑ Delivered</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🚚</div>
+        <div>
+          <div class="stat-val">{{ shipped_orders }}</div>
+          <div class="stat-lbl">Shipped Orders</div>
+          <div class="stat-sub purple">↑ In transit</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY ORDER -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">My Order</div>
+        <div class="section-links">
+          <a href="#" class="section-link">Submit a Claim</a>
+          <a href="{{ url_for('orders_bp.list_orders') }}" class="section-link">More ›</a>
+        </div>
+      </div>
+      <div class="order-stats">
+        <div class="order-stat">
+          <div class="order-stat-val {% if unpaid_orders == 0 %}black{% endif %}">{{ unpaid_orders }}</div>
+          <div class="order-stat-lbl">Unpaid Orders ›</div>
+        </div>
+        <div class="order-stat">
+          <div class="order-stat-val">{{ pending_orders }}</div>
+          <div class="order-stat-lbl">Pending Orders ›</div>
+        </div>
+        <div class="order-stat">
+          <div class="order-stat-val black">{{ delivered_orders }}</div>
+          <div class="order-stat-lbl">Delivered ›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT HEALTH -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Account Health</div>
+        <a href="#" class="section-link">More ›</a>
+      </div>
+      <div class="health-grid">
+        <div class="health-card">
+          <div class="health-title">Non-Compliance Points (NCP)</div>
+          <div class="health-val">0</div>
+          <div class="health-status good">Good Standing</div>
+          <div class="health-desc">Status reflected is a combination of Non-Compliance Points (NCP) and store's operational metric performance.</div>
+        </div>
+        <div class="ovl-card">
+          <i class="fas fa-info-circle"></i>
+          Your Order Volume Limit (OVL) is set to <b>10,000</b> per DAY due to your current performance.
+          <br><a href="#" class="ovl-link">Click here to understand more about OVL</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMX UNIVERSITY -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">IMX University</div>
+        <div class="section-links">
+          <a href="#" class="section-link">🔄 Load New Recommendation</a>
+          <a href="#" class="section-link">More ›</a>
+        </div>
+      </div>
+      <div class="uni-sub">Recommendation based on previous learning history</div>
+      <div class="uni-cards">
+        <div class="uni-card orange"><div class="uni-icon">🎯</div>New Seller Package</div>
+        <div class="uni-card blue"><div class="uni-icon">📊</div>IMX Marketing Solutions Terms</div>
+        <div class="uni-card green"><div class="uni-icon">🚀</div>Improve Product Content Quality</div>
+        <div class="uni-card purple"><div class="uni-icon">⭐</div>Seller Growth Strategies 2026</div>
+      </div>
+    </div>
+
+    <!-- POPULAR TOOLKIT -->
+    <div class="section-card">
+      <div class="section-title" style="margin-bottom:14px;">Popular Toolkit</div>
+      <div class="toolkit-scroll">
+        <div class="toolkit-item"><div class="toolkit-icon">📢</div><div class="toolkit-lbl">Marketing Solutions</div></div>
+        <div class="toolkit-item"><div class="toolkit-icon">🎫</div><div class="toolkit-lbl">Regular Voucher</div></div>
+        <div class="toolkit-item"><div class="toolkit-icon">🚚</div><div class="toolkit-lbl">Free Shipping</div></div>
+        <div class="toolkit-item"><div class="toolkit-icon">🪙</div><div class="toolkit-lbl">Coins Discount</div></div>
+        <div class="toolkit-item"><div class="toolkit-icon">🎓</div><div class="toolkit-lbl">Education Livestream</div></div>
+        <div class="toolkit-item"><div class="toolkit-icon">📖</div><div class="toolkit-lbl">11.11 Guide</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <!-- NOTIFICATIONS -->
+    <div class="notif-card">
+      <div class="notif-header">
+        <div class="notif-title">Important Notification</div>
+        <a href="#" class="notif-more">More ›</a>
+      </div>
+      <div class="notif-item">
+        <div class="notif-ico green">✅</div>
+        <div>
+          <div class="notif-txt">You are updated!</div>
+          <div class="notif-sub">No new important notification for you.</div>
+        </div>
+      </div>
+      {% if cancelled_orders > 0 %}
+      <div class="notif-item">
+        <div class="notif-ico red">✕</div>
+        <div>
+          <div class="notif-txt">{{ cancelled_orders }} cancelled orders</div>
+          <div class="notif-sub">in the last 7 days</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if pending_orders > 0 %}
+      <div class="notif-item">
+        <div class="notif-ico orange">📦</div>
+        <div>
+          <div class="notif-txt">{{ pending_orders }} orders to ship</div>
+          <div class="notif-sub">Please process them soon</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="summary-card">
+      <div class="summary-title">Order Summary</div>
+      <div class="summary-row">
+        <div class="summary-label"><span class="sum-dot blue"></span>Ready to Ship</div>
+        <div class="summary-val">{{ pending_orders }}</div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-label"><span class="sum-dot green"></span>Shipped</div>
+        <div class="summary-val">{{ shipped_orders }}</div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-label"><span class="sum-dot teal"></span>Delivered</div>
+        <div class="summary-val">{{ delivered_orders }}</div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-label"><span class="sum-dot red"></span>Cancelled</div>
+        <div class="summary-val">{{ cancelled_orders }}</div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="panel-footer">
+      <div class="footer-links">
+        <a href="#" class="footer-link">IMX University</a>
+        <a href="#" class="footer-link">Help Center</a>
+        <a href="#" class="footer-link">IMX Seller App</a>
+      </div>
+      <div class="footer-copy">IMX Trading 2026. All rights reserved.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,388 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - IMX Trading</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Nunito',sans-serif; }
+    </style>
+</head>
+<body>
+    
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;min-height:100vh;background:#fff;}
+
+  /* NAVBAR */
+  .nav{background:white;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 1px 6px rgba(0,0,0,0.08);position:fixed;top:0;left:0;right:0;z-index:999;}
+  .nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+  .nav-logo-box{width:34px;height:34px;background:#f85606;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .nav-logo-txt .t{font-size:13px;font-weight:800;color:#f85606;}
+  .nav-logo-txt .s{font-size:10px;color:#999;}
+  .nav-r{display:flex;align-items:center;gap:12px;}
+  .nav-r .flag,.nav-r .lang{font-size:12px;color:#555;cursor:pointer;}
+  .nav-r .help{font-size:12px;color:#333;border:1px solid #ddd;padding:5px 12px;border-radius:16px;background:white;cursor:pointer;white-space:nowrap;}
+
+  /* HERO */
+  .hero{margin-top:56px;min-height:calc(100vh - 56px);background:linear-gradient(120deg,#f85606 0%,#e04400 55%,#cc3d00 100%);display:flex;align-items:stretch;position:relative;overflow:hidden;}
+  .hero::after{content:'';position:absolute;width:600px;height:600px;background:rgba(255,255,255,0.05);border-radius:50%;bottom:-200px;left:20%;pointer-events:none;}
+  .hero-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:50px 0 0 60px;position:relative;z-index:2;}
+  .hero-left h1{font-size:52px;font-weight:900;color:white;line-height:1.08;letter-spacing:-1px;margin-bottom:16px;}
+  .hero-left p{font-size:14px;font-weight:600;color:rgba(255,255,255,0.85);max-width:280px;line-height:1.7;}
+  .hero-art{position:absolute;bottom:0;left:36%;transform:translateX(-50%);font-size:180px;line-height:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,0.2));animation:bob 4s ease-in-out infinite;z-index:1;pointer-events:none;}
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-16px);}}
+  .hero-right{width:420px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:30px 30px 30px 10px;z-index:2;}
+
+  /* CARD */
+  .card{background:white;border-radius:12px;padding:28px 26px;width:100%;box-shadow:0 20px 70px rgba(0,0,0,0.2);}
+  .card h2{font-size:18px;font-weight:800;color:#111;margin-bottom:18px;}
+  .inp{width:100%;padding:11px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;color:#333;outline:none;margin-bottom:12px;background:#fafafa;font-family:'Nunito',sans-serif;transition:border-color 0.2s;}
+  .inp:focus{border-color:#f85606;background:white;}
+  .inp::placeholder{color:#bbb;}
+  .pw{position:relative;margin-bottom:12px;}
+  .pw .inp{margin-bottom:0;padding-right:40px;}
+  .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#aaa;font-size:16px;}
+  .eye:hover{color:#f85606;}
+  .btn{width:100%;padding:13px;background:#f85606;color:white;border:none;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:background 0.2s;margin-top:4px;}
+  .btn:hover{background:#e04400;}
+  .btn:active{transform:scale(0.99);}
+  .terms{font-size:11px;color:#aaa;margin-top:12px;line-height:1.6;}
+  .terms a{color:#f85606;text-decoration:none;}
+  .clinks{display:flex;justify-content:flex-end;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid #f0f0f0;}
+  .clinks a{font-size:12px;color:#2563eb;text-decoration:none;}
+  .creg{text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid #f0f0f0;font-size:12px;color:#888;}
+  .creg a{color:#f85606;font-weight:800;text-decoration:none;}
+  .alert{padding:9px 12px;border-radius:7px;font-size:12px;margin-bottom:12px;}
+  .alert-danger,.alert-error{background:#fff0f0;color:#c00;border:1px solid #fcc;}
+  .alert-success{background:#f0fff4;color:#080;border:1px solid #cfc;}
+
+  /* BENEFITS */
+  .benefits{background:white;padding:60px 40px;text-align:center;}
+  .benefits h2{font-size:26px;font-weight:800;color:#1a1a1a;margin-bottom:40px;}
+  .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 24px;max-width:800px;margin:0 auto;}
+  .bi{display:flex;flex-direction:column;align-items:center;}
+  .bico{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:12px;transition:transform 0.2s;}
+  .bi:hover .bico{transform:scale(1.1);}
+  .bi:nth-child(1) .bico{background:#f0eeff;}
+  .bi:nth-child(2) .bico{background:#e8fff0;}
+  .bi:nth-child(3) .bico{background:#fff3e8;}
+  .bi:nth-child(4) .bico{background:#eef0ff;}
+  .bi:nth-child(5) .bico{background:#fff0e8;}
+  .bi:nth-child(6) .bico{background:#eee8ff;}
+  .btit{font-size:13px;font-weight:800;color:#1a1a1a;margin-bottom:5px;}
+  .bdesc{font-size:12px;color:#888;line-height:1.5;max-width:160px;}
+
+  /* STEPS */
+  .steps{background:#fdf6f3;padding:60px 40px;}
+  .steps-inner{max-width:900px;margin:0 auto;display:flex;gap:50px;align-items:flex-start;}
+  .steps-left{flex:1;}
+  .steps-left h2{font-size:26px;font-weight:800;color:#1a1a1a;margin-bottom:14px;}
+  .steps-left p{font-size:13px;color:#666;line-height:1.8;margin-bottom:22px;}
+  .steps-signup{display:inline-block;padding:11px 26px;background:#f85606;color:white;border-radius:8px;font-size:14px;font-weight:800;text-decoration:none;}
+  .steps-signup:hover{background:#e04400;}
+  .steps-right{flex:1;display:flex;flex-direction:column;gap:10px;}
+  .step-item{background:white;border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+  .step-num{font-size:13px;font-weight:700;color:#333;}
+  .step-arr{color:#aaa;font-size:14px;}
+
+  /* STORY */
+  .story{background:white;padding:60px 40px;text-align:center;}
+  .story h2{font-size:26px;font-weight:800;color:#1a1a1a;margin-bottom:36px;}
+  .story-card{max-width:680px;margin:0 auto;display:flex;align-items:stretch;background:#fafafa;border-radius:14px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);}
+  .story-video{width:240px;flex-shrink:0;background:linear-gradient(135deg,#c93d00,#f85606);display:flex;align-items:center;justify-content:center;min-height:170px;cursor:pointer;}
+  .play-btn{width:50px;height:50px;background:rgba(255,255,255,0.85);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .story-content{padding:22px;text-align:left;flex:1;}
+  .story-text{font-size:13px;color:#555;line-height:1.8;margin-bottom:12px;}
+  .story-name{font-size:13px;font-weight:800;color:#f85606;}
+  .story-nav{display:flex;justify-content:center;gap:14px;margin-top:20px;}
+  .snav{width:34px;height:34px;border-radius:50%;border:1.5px solid #ddd;background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:#555;}
+  .snav:hover{border-color:#f85606;color:#f85606;}
+
+  /* PROGRAM */
+  .program{background:#1a1a2e;padding:60px 40px;text-align:center;}
+  .program h2{font-size:26px;font-weight:800;color:white;margin-bottom:36px;}
+  .program-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:780px;margin:0 auto;}
+  .prog-card{background:white;border-radius:14px;padding:24px;text-align:left;}
+  .prog-logo{font-size:13px;font-weight:800;color:#f85606;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .prog-logo span{background:#f85606;color:white;padding:2px 7px;border-radius:4px;font-size:11px;}
+  .prog-desc{font-size:12px;color:#666;line-height:1.7;margin-bottom:14px;}
+  .prog-point{font-size:12px;color:#333;margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+  .prog-point::before{content:'✓';color:#f85606;font-weight:800;}
+  .prog-btn{display:inline-block;padding:9px 20px;background:#f85606;color:white;border-radius:6px;font-size:12px;font-weight:800;text-decoration:none;margin-top:12px;}
+  .prog-btn:hover{background:#e04400;}
+  .prog-btn-outline{background:white;color:#f85606;border:2px solid #f85606;}
+  .prog-btn-outline:hover{background:#fff5f0;}
+
+  /* SUPPORT */
+  .support{background:#fff8f5;padding:60px 40px;text-align:center;}
+  .support h2{font-size:26px;font-weight:800;color:#1a1a1a;margin-bottom:36px;}
+  .support-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:780px;margin:0 auto;}
+  .sup-card{background:white;border-radius:14px;padding:24px;text-align:left;box-shadow:0 2px 12px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:flex-start;cursor:pointer;transition:box-shadow 0.2s;}
+  .sup-card:hover{box-shadow:0 4px 20px rgba(248,86,6,0.12);}
+  .sup-logo{font-size:13px;font-weight:800;color:#f85606;margin-bottom:7px;}
+  .sup-desc{font-size:12px;color:#666;line-height:1.6;}
+  .sup-arr{color:#aaa;font-size:18px;margin-top:2px;flex-shrink:0;margin-left:10px;}
+
+  /* FAQ */
+  .faq{background:white;padding:60px 40px;}
+  .faq-inner{max-width:680px;margin:0 auto;}
+  .faq h2{font-size:26px;font-weight:800;color:#1a1a1a;margin-bottom:26px;}
+  .faq-item{border-bottom:1px solid #f0f0f0;}
+  .faq-q{width:100%;background:none;border:none;padding:16px 0;text-align:left;font-size:13px;font-weight:700;color:#333;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:'Nunito',sans-serif;}
+  .faq-q:hover{color:#f85606;}
+  .faq-arr{font-size:14px;color:#aaa;transition:transform 0.2s;flex-shrink:0;margin-left:10px;}
+  .faq-a{font-size:13px;color:#666;line-height:1.8;padding:0 0 14px 0;display:none;}
+  .faq-item.open .faq-a{display:block;}
+  .faq-item.open .faq-arr{transform:rotate(180deg);color:#f85606;}
+  .faq-more{display:inline-block;margin-top:22px;padding:9px 22px;border:2px solid #f85606;color:#f85606;border-radius:8px;font-size:13px;font-weight:800;text-decoration:none;}
+  .faq-more:hover{background:#fff5f0;}
+
+  /* CTA */
+  .cta-banner{background:#f85606;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+  .cta-banner h3{font-size:20px;font-weight:900;color:white;line-height:1.4;}
+  .cta-banner a{display:inline-block;padding:12px 28px;background:white;color:#f85606;border-radius:8px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;flex-shrink:0;}
+  .cta-banner a:hover{background:#fff5f0;}
+
+  /* FOOTER */
+  .footer{background:#f8f8f8;border-top:1px solid #eee;padding:20px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .flogo{font-size:13px;font-weight:800;color:#f85606;}
+  .fcopy{font-size:11px;color:#bbb;}
+  .flinks{display:flex;gap:16px;flex-wrap:wrap;}
+  .flinks a{font-size:11px;color:#999;text-decoration:none;}
+  .flinks a:hover{color:#f85606;}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    /* NAV */
+    .nav{padding:0 14px;}
+    .nav-r .flag,.nav-r .lang{display:none;}
+
+    /* HERO */
+    .hero{flex-direction:column;min-height:auto;}
+    .hero-left{flex:none;padding:36px 20px 24px;text-align:center;}
+    .hero-left h1{font-size:34px;letter-spacing:-0.5px;}
+    .hero-left p{font-size:13px;max-width:100%;}
+    .hero-art{display:none;}
+    .hero-right{width:100%;padding:0 16px 36px;}
+    .card{border-radius:10px;padding:22px 18px;}
+
+    /* BENEFITS */
+    .benefits{padding:44px 16px;}
+    .bgrid{grid-template-columns:repeat(2,1fr);gap:28px 16px;}
+    .bico{width:64px;height:64px;font-size:28px;}
+    .btit{font-size:12px;}
+    .bdesc{font-size:11px;max-width:140px;}
+
+    /* STEPS */
+    .steps{padding:44px 16px;}
+    .steps-inner{flex-direction:column;gap:28px;}
+    .steps-left h2,.story h2,.program h2,.support h2,.faq h2{font-size:22px;}
+
+    /* STORY */
+    .story{padding:44px 16px;}
+    .story-card{flex-direction:column;}
+    .story-video{width:100%;min-height:150px;}
+
+    /* PROGRAM */
+    .program{padding:44px 16px;}
+    .program-grid{grid-template-columns:1fr;}
+
+    /* SUPPORT */
+    .support{padding:44px 16px;}
+    .support-grid{grid-template-columns:1fr;}
+
+    /* FAQ */
+    .faq{padding:44px 16px;}
+
+    /* CTA */
+    .cta-banner{flex-direction:column;text-align:center;padding:32px 20px;}
+    .cta-banner h3{font-size:18px;}
+
+    /* FOOTER */
+    .footer{padding:16px 16px;flex-direction:column;text-align:center;}
+    .flinks{justify-content:center;}
+  }
+
+  @media(max-width:400px){
+    .hero-left h1{font-size:28px;}
+    .bgrid{grid-template-columns:1fr;}
+    .nav-r .help{padding:4px 10px;font-size:11px;}
+  }
+</style>
+
+<nav class="nav">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-box">&#128722;</div>
+    <div class="nav-logo-txt"><div class="t">IMX Trading</div><div class="s">Seller Center</div></div>
+  </a>
+  <div class="nav-r">
+    <span class="flag">&#127472;&#127465; Bangladesh &#9660;</span>
+    <span class="lang">English &#9660;</span>
+    <button class="help">&#128172; Need Help</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-left">
+    <h1>Become A IMX<br>Seller Today!</h1>
+    <p>Create an IMX Trading seller account now and reach millions of customers!</p>
+  </div>
+  <div class="hero-art">&#128717;</div>
+  <div class="hero-right">
+    <div class="card">
+      <h2>Login with Password</h2>
+      
+        
+      
+      <form method="POST" action="/auth/login">
+        <input type="hidden" name="csrf_token" value="IjliMjlmYzFkNDVhZDBjMjdhZTVjODE2NGMwMjc4NWQyOTY4MzhlMmMi.abWj5Q.UP3EWUQIzJ8lT1-tWT1WnOhpEl0">
+        <input class="inp" type="email" name="email" placeholder="Mobile Number/ Email" required>
+        <div class="pw">
+          <input class="inp" type="password" name="password" id="password" placeholder="Password" required>
+          <button type="button" class="eye" onclick="togglePass('password','ei1')"><i class="fas fa-eye" id="ei1"></i></button>
+        </div>
+        <button type="submit" class="btn">Login</button>
+      </form>
+      <p class="terms">By clicking Login, you agree to these <a href="#">Terms &amp; Conditions</a> and <a href="#">Privacy Policy</a></p>
+      <div class="clinks"><a href="#">Reset password</a><a href="#">Register as Global Seller</a></div>
+      <div class="creg">Don't have an account yet? <a href="/auth/register">Create a new account</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="benefits">
+  <h2>New Seller Benefits</h2>
+  <div class="bgrid">
+    <div class="bi"><div class="bico">&#127991;</div><div class="btit">0% Commission</div><div class="bdesc">0% Platform commission fee for 30 Days</div></div>
+    <div class="bi"><div class="bico">&#128666;</div><div class="btit">Free Shipping</div><div class="bdesc">Offer Free Shipping via programs like FSM</div></div>
+    <div class="bi"><div class="bico">&#127758;</div><div class="btit">Nationwide Reach</div><div class="bdesc">Deliver your product anywhere in the country</div></div>
+    <div class="bi"><div class="bico">&#128101;</div><div class="btit">Dedicated Support &amp; Training</div><div class="bdesc">Incubation specialist support for 90 days</div></div>
+    <div class="bi"><div class="bico">&#128202;</div><div class="btit">Marketing Tools</div><div class="bdesc">Create Product Ads to increase visibility in search results</div></div>
+    <div class="bi"><div class="bico">&#9200;</div><div class="btit">Timely Payments</div><div class="bdesc">Weekly payment cycles</div></div>
+  </div>
+</div>
+
+<div class="steps">
+  <div class="steps-inner">
+    <div class="steps-left">
+      <h2>Steps to Start Selling</h2>
+      <p>Sign up now to be an IMX Seller! IMX Trading offers good opportunity and support for you to dive into the market and grow your customer base with ease.</p>
+      <a href="/auth/register" class="steps-signup">Sign up now</a>
+    </div>
+    <div class="steps-right">
+      <div class="step-item"><span class="step-num">1. Sign up with a phone number</span><span class="step-arr">&#9660;</span></div>
+      <div class="step-item"><span class="step-num">2. Fill in contact email &amp; address details</span><span class="step-arr">&#9660;</span></div>
+      <div class="step-item"><span class="step-num">3. Submit ID and Bank Account details</span><span class="step-arr">&#9660;</span></div>
+      <div class="step-item"><span class="step-num">4. Upload products and get orders!</span><span class="step-arr">&#9660;</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="story">
+  <h2>Seller's Story</h2>
+  <div class="story-card">
+    <div class="story-video"><div class="play-btn">&#9654;</div></div>
+    <div class="story-content">
+      <p class="story-text">A local entrepreneur started selling on IMX Trading and saw sales soar after joining the platform. With dedicated support and marketing tools, the business grew rapidly and now reaches customers nationwide.</p>
+      <div class="story-name">&#8212; IMX Seller Success Story</div>
+    </div>
+  </div>
+  <div class="story-nav">
+    <button class="snav">&#8249;</button>
+    <button class="snav">&#8250;</button>
+  </div>
+</div>
+
+<div class="program">
+  <h2>Seller's Program</h2>
+  <div class="program-grid">
+    <div class="prog-card">
+      <div class="prog-logo">&#128722; <span>IMX</span> Seller Center</div>
+      <p class="prog-desc">Offers consumers the widest assortment of goods from local sellers.</p>
+      <div class="prog-point">You are based locally</div>
+      <div class="prog-point">Access to wide array of seller tools</div>
+      <div class="prog-point">0% commission for 30 days</div>
+      <a href="/auth/register" class="prog-btn">Sign Up Now</a>
+    </div>
+    <div class="prog-card">
+      <div class="prog-logo">&#127978; <span style="background:#6c3483;">Mall</span> Official Store</div>
+      <p class="prog-desc">A curated channel that offers international and local brands backed by 100% authenticity promise.</p>
+      <div class="prog-point">You are a brand owner or authorized seller</div>
+      <div class="prog-point">Benefit from higher overall search rankings</div>
+      <div class="prog-point">Separate visibility of IMX buyer app</div>
+      <a href="#" class="prog-btn prog-btn-outline">Find Out More</a>
+    </div>
+  </div>
+</div>
+
+<div class="support">
+  <h2>Seller's Support</h2>
+  <div class="support-grid">
+    <div class="sup-card">
+      <div>
+        <div class="sup-logo">&#128722; IMX University</div>
+        <p class="sup-desc">A free onboarding video course which will teach you the essential e-commerce knowledge in content, operations, order fulfilment and policies.</p>
+      </div>
+      <span class="sup-arr">&#8250;</span>
+    </div>
+    <div class="sup-card">
+      <div>
+        <div class="sup-logo">&#128100; Seller's Community</div>
+        <p class="sup-desc">A trusted channel where sellers gather to elevate their e-commerce business. Connect with thousands of like-minded sellers to engage in discussion.</p>
+      </div>
+      <span class="sup-arr">&#8250;</span>
+    </div>
+  </div>
+</div>
+
+<div class="faq">
+  <div class="faq-inner">
+    <h2>FAQs</h2>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">How can I sell on IMX Trading? <span class="faq-arr">&#9660;</span></button>
+      <div class="faq-a">Register as a seller by clicking Sign Up Now. Complete your profile, submit required documents, and start listing your products.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">What categories can I sell on IMX Trading? <span class="faq-arr">&#9660;</span></button>
+      <div class="faq-a">You can sell electronics, fashion, home &amp; living, beauty, sports, and more. Some categories require special approval.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">How much commission does IMX Trading charge? <span class="faq-arr">&#9660;</span></button>
+      <div class="faq-a">New sellers enjoy 0% commission for the first 30 days. After that, commission rates vary by category, typically ranging from 2% to 10%.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">What is the payment policy for IMX Trading? <span class="faq-arr">&#9660;</span></button>
+      <div class="faq-a">Payments are processed on a weekly cycle. Funds are released after successful delivery confirmation and the return window has passed.</div>
+    </div>
+    <a href="#" class="faq-more">Read more FAQs</a>
+  </div>
+</div>
+
+<div class="cta-banner">
+  <h3>What are you waiting for? Start<br>selling with IMX Trading today.</h3>
+  <a href="/auth/register">Get Started</a>
+</div>
+
+<div class="footer">
+  <div class="flogo">&#128722; IMX Trading</div>
+  <div class="fcopy">&#169; 2026 IMX Trading. All rights reserved.</div>
+  <div class="flinks"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Contact Us</a></div>
+</div>
+
+<script>
+function togglePass(id,iconId){
+  var p=document.getElementById(id),e=document.getElementById(iconId);
+  if(p.type==='password'){p.type='text';e.className='fas fa-eye-slash';}
+  else{p.type='password';e.className='fas fa-eye';}
+}
+function toggleFaq(btn){
+  btn.parentElement.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>

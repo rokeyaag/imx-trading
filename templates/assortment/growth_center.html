@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% block title %}Assortment Growth Center – IMX Trading{% endblock %}
+{% block content %}
+<style>
+.bc{font-size:12px;color:#999;margin-bottom:6px;}
+.bc b{color:#333;font-weight:700;}
+.page-title{font-size:20px;font-weight:800;color:#1a1a1a;margin-bottom:18px;}
+
+/* Step Indicator */
+.steps-wrap{background:#fff;border-radius:12px;border:1px solid #f0f0f0;padding:20px 24px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,0.04);overflow-x:auto;}
+.steps{display:flex;align-items:stretch;gap:0;min-width:600px;}
+.step{flex:1;display:flex;align-items:center;gap:0;position:relative;}
+.step-content{flex:1;padding:12px 16px;border:1.5px solid #e0e0e0;border-radius:10px;cursor:pointer;transition:all .2s;background:#fff;}
+.step-content:hover{border-color:#f85606;background:#fff5f0;}
+.step-content.active{border-color:#f85606;background:#fff5f0;box-shadow:0 0 0 2px rgba(248,86,6,0.15);}
+.step-content.done{border-color:#22c55e;background:#f0fdf4;}
+.step-radio{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.step-dot{width:16px;height:16px;border-radius:50%;border:2px solid #d0d0d0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;}
+.step-dot.active{border-color:#f85606;background:#f85606;}
+.step-dot.done{border-color:#22c55e;background:#22c55e;}
+.step-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:#f85606;color:#fff;}
+.step-tag.done{background:#22c55e;}
+.step-sub{font-size:10px;color:#aaa;margin-bottom:2px;}
+.step-name{font-size:13px;font-weight:800;color:#1a1a1a;}
+.step-desc{font-size:11px;color:#888;}
+.step-arrow{width:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:16px;}
+
+/* PHP Benefits */
+.php-wrap{background:#fff;border-radius:12px;border:1px solid #f0f0f0;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.php-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.php-title{font-size:14px;font-weight:800;color:#1a1a1a;}
+.php-count{font-size:12px;color:#888;font-weight:600;}
+.php-bar-wrap{width:200px;height:6px;background:#f0f0f0;border-radius:6px;overflow:hidden;}
+.php-bar{height:100%;background:#f85606;border-radius:6px;transition:width .5s;}
+.php-benefits{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.php-benefit-tag{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#555;padding:4px 10px;background:#f5f5f5;border-radius:6px;}
+.php-benefit-tag i{color:#f85606;font-size:10px;}
+
+/* Missed Benefits */
+.missed-wrap{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.missed-label{font-size:13px;font-weight:700;color:#555;}
+.missed-tag{font-size:12px;font-weight:700;padding:5px 14px;background:#f5f5f5;border-radius:20px;color:#555;border:1px solid #e0e0e0;}
+
+/* Filter */
+.filter-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-type-sel{padding:8px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;font-family:inherit;outline:none;background:#fff;cursor:pointer;}
+.filter-type-sel:focus{border-color:#f85606;}
+.search-wrap{display:flex;align-items:center;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;background:#fff;}
+.search-wrap input{padding:8px 12px;border:none;font-size:12px;font-family:inherit;outline:none;min-width:200px;}
+.search-wrap button{padding:8px 12px;background:none;border:none;cursor:pointer;color:#888;}
+.search-wrap button:hover{color:#f85606;}
+.cat-sel{padding:8px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;font-family:inherit;outline:none;background:#fff;min-width:160px;cursor:pointer;}
+.cat-sel:focus{border-color:#f85606;}
+.btn-reset{padding:8px 16px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:#555;text-decoration:none;}
+.btn-reset:hover{background:#f5f5f5;}
+
+/* Table */
+.table-card{background:#fff;border-radius:12px;border:1px solid #f0f0f0;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:#fafafa;}
+th{padding:12px 16px;text-align:left;font-size:12px;font-weight:800;color:#555;border-bottom:1px solid #f0f0f0;white-space:nowrap;}
+td{padding:14px 16px;font-size:12px;color:#333;border-bottom:1px solid #f7f7f7;vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#fffaf8;}
+.prod-img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#f5f5f5;border:1px solid #f0f0f0;}
+.prod-img-placeholder{width:44px;height:44px;border-radius:8px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid #f0f0f0;}
+.prod-name{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:2px;}
+.prod-sku{font-size:11px;color:#aaa;}
+.prod-cat{font-size:11px;color:#888;margin-top:2px;}
+.perf-wrap{display:flex;flex-direction:column;gap:4px;}
+.perf-bar-wrap{width:100px;height:5px;background:#f0f0f0;border-radius:5px;overflow:hidden;}
+.perf-bar{height:100%;border-radius:5px;}
+.perf-bar.high{background:#22c55e;}
+.perf-bar.mid{background:#f59e0b;}
+.perf-bar.low{background:#ef4444;}
+.perf-score{font-size:11px;font-weight:700;color:#555;}
+.perf-orders{font-size:11px;color:#888;}
+.price-main{font-size:13px;font-weight:800;color:#1a1a1a;}
+.stock-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;display:inline-block;margin-top:4px;}
+.stock-badge.success{background:#d1fae5;color:#065f46;}
+.stock-badge.warning{background:#fef3c7;color:#92400e;}
+.stock-badge.danger{background:#fee2e2;color:#991b1b;}
+.benefit-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block;}
+.benefit-badge.hero{background:#fef3c7;color:#92400e;}
+.benefit-badge.potential{background:#fff5f0;color:#f85606;border:1px solid #ffd0b8;}
+.benefit-badge.growing{background:#d1fae5;color:#065f46;}
+.benefit-badge.new{background:#f0f0f0;color:#555;}
+.empty-state{text-align:center;padding:60px 20px;color:#bbb;}
+.empty-state div{font-size:40px;margin-bottom:12px;}
+.learn-more{color:#f85606;font-weight:700;font-size:11px;text-decoration:none;margin-left:8px;}
+.learn-more:hover{text-decoration:underline;}
+.info-icon{font-size:11px;color:#aaa;cursor:pointer;margin-left:4px;}
+</style>
+
+<div class="bc">Homepage &gt; <b>Assortment Growth Center</b></div>
+<div class="page-title">Assortment Growth Center</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}" style="margin-bottom:12px;">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<!-- Step Indicator -->
+<div class="steps-wrap">
+  <div class="steps">
+    <!-- Step 1 -->
+    <div class="step">
+      <div class="step-content {% if step=='listing' %}active{% elif step1_done %}done{% endif %}"
+           onclick="setStep('listing')">
+        <div class="step-radio">
+          <div class="step-dot {% if step1_done %}done{% endif %}">{% if step1_done %}✓{% endif %}</div>
+          <span style="font-size:10px;color:#aaa;">Listing New Products</span>
+        </div>
+        <div class="step-name">Find Best Products</div>
+        <div class="step-desc">Opportunity Items</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <!-- Step 2 -->
+    <div class="step">
+      <div class="step-content {% if step=='effective' %}active{% elif step2_done %}done{% endif %}"
+           onclick="setStep('effective')">
+        <div class="step-radio">
+          <div class="step-dot {% if step2_done %}done{% endif %}">{% if step2_done %}✓{% endif %}</div>
+          <span style="font-size:10px;color:#aaa;">Get first order</span>
+        </div>
+        <div class="step-name">Effective New Products</div>
+        <div class="step-desc">Trending New Products</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <!-- Step 3 -->
+    <div class="step">
+      <div class="step-content {% if step=='potential' %}active{% elif step3_done %}done{% endif %}"
+           onclick="setStep('potential')">
+        <div class="step-radio">
+          <div class="step-dot {% if step=='potential' %}active{% elif step3_done %}done{% endif %}">
+            {% if step3_done %}✓{% elif step=='potential' %}●{% endif %}
+          </div>
+          <span class="step-tag {% if step3_done %}done{% endif %}">
+            {% if step3_done %}Achieved{% else %}Accelerate Growth{% endif %}
+          </span>
+        </div>
+        <div class="step-name">Potential Hero Products
+          <a href="#" class="learn-more">Learn more</a>
+        </div>
+        <div class="step-desc">High Demand, Quality Products</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <!-- Step 4 -->
+    <div class="step">
+      <div class="step-content {% if step=='hero' %}active{% elif step4_done %}done{% endif %}"
+           onclick="setStep('hero')">
+        <div class="step-radio">
+          <div class="step-dot {% if step4_done %}done{% endif %}">{% if step4_done %}✓{% endif %}</div>
+          <span style="font-size:10px;color:#aaa;">Coming Soon</span>
+        </div>
+        <div class="step-name">Hero Product</div>
+        <div class="step-desc">Sales Driver</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHP Benefits -->
+<div class="php-wrap">
+  <div class="php-header">
+    <div class="php-title">PHP Benefits</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="php-bar-wrap">
+        <div class="php-bar" style="width:{% if php_total > 0 %}{{ (php_complete / php_total * 100)|int }}{% else %}0{% endif %}%"></div>
+      </div>
+      <div class="php-count">{{ php_complete }} / {{ php_total }} Products</div>
+    </div>
+  </div>
+  <div class="php-benefits">
+    <div class="php-benefit-tag"><i class="fas fa-bolt"></i> Higher priority for flash sale slot</div>
+    <div class="php-benefit-tag"><i class="fas fa-star"></i> Increased Traffic</div>
+    <div class="php-benefit-tag"><i class="fas fa-eye"></i> A+/Mega Campaign Visibility</div>
+    <div class="php-benefit-tag"><i class="fas fa-check-circle"></i> Ensure ALL visible SKUs are in stock</div>
+    <div class="php-benefit-tag"><i class="fas fa-shipping-fast"></i> Join Free Shipping (FSM)</div>
+    <div class="php-benefit-tag"><i class="fas fa-tags"></i> Join A+/Mega Campaign</div>
+    <div class="php-benefit-tag"><i class="fas fa-coins"></i> Join Coins Discount</div>
+  </div>
+</div>
+
+<!-- Missed Benefits -->
+<div class="missed-wrap">
+  <span class="missed-label">Missed Benefits:</span>
+  <span class="missed-tag">PHP Benefits ({{ php_total - php_complete }})</span>
+</div>
+
+<!-- Filter -->
+<form method="GET" action="{{ url_for('assortment.growth_center') }}">
+  <input type="hidden" name="step" value="{{ step }}">
+  <div class="filter-wrap">
+    <select class="filter-type-sel" name="filter_type">
+      <option value="Product Title" {% if filter_type=='Product Title' %}selected{% endif %}>Product Title</option>
+      <option value="SKU" {% if filter_type=='SKU' %}selected{% endif %}>SKU</option>
+    </select>
+    <div class="search-wrap">
+      <input type="text" name="search" placeholder="Search by product title or id" value="{{ search }}">
+      <button type="submit"><i class="fas fa-search"></i></button>
+    </div>
+    <select class="cat-sel" name="category">
+      <option value="">Select Category</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if category==cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <a href="{{ url_for('assortment.growth_center') }}" class="btn-reset">Reset</a>
+  </div>
+</form>
+
+<!-- Table -->
+<div class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>Product Info</th>
+        <th>Performance (vs Last Month) <span class="info-icon">ⓘ</span></th>
+        <th>Price & Stock</th>
+        <th>Available Benefits</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if enriched %}
+        {% for item in enriched %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              {% if item.product.image %}
+                <img src="{{ item.product.image }}" class="prod-img" onerror="this.style.display='none'">
+              {% else %}
+                <div class="prod-img-placeholder">📦</div>
+              {% endif %}
+              <div>
+                <div class="prod-name">{{ item.product.name[:50] }}{% if item.product.name|length > 50 %}...{% endif %}</div>
+                {% if item.product.sku %}<div class="prod-sku">SKU: {{ item.product.sku }}</div>{% endif %}
+                {% if item.product.category %}<div class="prod-cat">{{ item.product.category }}</div>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="perf-wrap">
+              <div class="perf-bar-wrap">
+                <div class="perf-bar {% if item.perf_score >= 60 %}high{% elif item.perf_score >= 40 %}mid{% else %}low{% endif %}"
+                     style="width:{{ item.perf_score }}%"></div>
+              </div>
+              <div class="perf-score">Score: {{ item.perf_score }}/100</div>
+              <div class="perf-orders">{{ item.order_count }} order{% if item.order_count != 1 %}s{% endif %}</div>
+            </div>
+          </td>
+          <td>
+            <div class="price-main">৳{{ "%.2f"|format(item.product.price) }}</div>
+            {% if item.product.special_price and item.product.special_price > 0 and item.product.special_price < item.product.price %}
+              <div style="font-size:11px;color:#f85606;font-weight:700;">Special: ৳{{ "%.2f"|format(item.product.special_price) }}</div>
+            {% endif %}
+            <span class="stock-badge {{ item.stock_class }}">
+              {{ item.stock_status }} ({{ item.product.stock }})
+            </span>
+          </td>
+          <td>
+            <span class="benefit-badge {{ item.benefit_class }}">{{ item.benefit }}</span>
+            {% if item.perf_score < 60 %}
+              <div style="font-size:11px;color:#aaa;margin-top:4px;">
+                {% if item.product.stock == 0 %}Add stock to unlock benefits{% elif not item.product.image %}Add image to improve{% elif not item.product.description %}Add description{% endif %}
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="4">
+            <div class="empty-state">
+              <div>📭</div>
+              <div style="font-size:14px;font-weight:700;color:#ccc;margin-bottom:6px;">No data</div>
+              <div style="font-size:12px;">No products found. <a href="{{ url_for('products.add_product') }}" style="color:#f85606;font-weight:700;">Add a product</a></div>
+            </div>
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function setStep(s){
+  var url = new URL(window.location.href);
+  url.searchParams.set('step', s);
+  window.location.href = url.toString();
+}
+</script>
+{% endblock %}

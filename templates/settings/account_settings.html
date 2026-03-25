@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Account Setting – IMX Trading{% endblock %}
+{% block content %}
+<style>
+.bc{font-size:12px;color:#999;margin-bottom:6px;}
+.bc b{color:#333;font-weight:700;}
+.page-title{font-size:20px;font-weight:800;color:#1a1a1a;margin-bottom:18px;}
+.setting-card{background:#fff;border-radius:12px;border:1px solid #f0f0f0;padding:28px 32px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.setting-row{padding:18px 0;border-bottom:1px solid #f5f5f5;}
+.setting-row:last-child{border-bottom:none;}
+.row-label{font-size:13px;font-weight:800;color:#1a1a1a;margin-bottom:6px;}
+.row-value{font-size:13px;color:#333;display:flex;align-items:center;gap:12px;}
+.modify-link{color:#f85606;font-weight:700;font-size:13px;cursor:pointer;}
+.modify-link:hover{text-decoration:underline;}
+.inline-form{display:none;margin-top:10px;}
+.inline-form.show{display:block;}
+.form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.finp{padding:7px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;min-width:220px;}
+.finp:focus{border-color:#f85606;}
+.btn-save{padding:7px 18px;background:#f85606;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-save:hover{background:#e04400;}
+.btn-cancel{padding:7px 14px;background:#f5f5f5;color:#555;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+</style>
+
+<div class="bc">Homepage &gt; Setting &gt; <b>Account Setting</b></div>
+<div class="page-title">Account Setting</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}" style="margin-bottom:14px;">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div class="setting-card">
+
+  <div class="setting-row">
+    <div class="row-label">Login Email address</div>
+    <div class="row-value">
+      {{ user.email }}
+      <a class="modify-link" onclick="toggleForm('email-form')">Modify</a>
+    </div>
+    <div class="inline-form" id="email-form">
+      <form method="POST">
+        <input type="hidden" name="action" value="change_email">
+        <div class="form-row">
+          <input class="finp" type="email" name="new_email" placeholder="New email address" required>
+          <button class="btn-save" type="submit">Save</button>
+          <button class="btn-cancel" type="button" onclick="toggleForm('email-form')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="setting-row">
+    <div class="row-label">Login Phone Number</div>
+    <div class="row-value">
+      {% if user.phone %}{{ user.phone }}{% else %}<span style="color:#bbb;">Not set</span>{% endif %}
+      <a class="modify-link" onclick="toggleForm('phone-form')">Modify</a>
+    </div>
+    <div class="inline-form" id="phone-form">
+      <form method="POST">
+        <input type="hidden" name="action" value="change_phone">
+        <div class="form-row">
+          <input class="finp" type="text" name="new_phone" placeholder="+880 1xxx xxxxxx" value="{{ user.phone or '' }}">
+          <button class="btn-save" type="submit">Save</button>
+          <button class="btn-cancel" type="button" onclick="toggleForm('phone-form')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="setting-row">
+    <div class="row-label">Password <span style="font-size:13px;color:#aaa;font-weight:400;">ⓘ</span></div>
+    <div class="row-value">
+      <span style="letter-spacing:3px;color:#555;">••••••</span>
+      <a class="modify-link" onclick="toggleForm('pw-form')">Modify</a>
+    </div>
+    <div class="inline-form" id="pw-form">
+      <form method="POST">
+        <input type="hidden" name="action" value="change_password">
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:320px;">
+          <input class="finp" type="password" name="current_password" placeholder="Current password" required>
+          <input class="finp" type="password" name="new_password" placeholder="New password (min 6 chars)" required>
+          <input class="finp" type="password" name="confirm_password" placeholder="Confirm new password" required>
+          <div class="form-row" style="margin-top:4px;">
+            <button class="btn-save" type="submit">Save</button>
+            <button class="btn-cancel" type="button" onclick="toggleForm('pw-form')">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+<script>
+function toggleForm(id){
+  var f=document.getElementById(id);
+  var wasOpen=f.classList.contains('show');
+  document.querySelectorAll('.inline-form').forEach(function(x){x.classList.remove('show');});
+  if(!wasOpen)f.classList.add('show');
+}
+</script>
+{% endblock %}

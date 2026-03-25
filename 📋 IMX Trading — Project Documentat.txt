@@ -1,0 +1,125 @@
+ 📋 IMX Trading — Project Documentation
+
+🏗️ Project Structure
+
+IMX Trading/
+├── instance/
+│   └── imx_trading.db        ← SQLite Database
+├── routes/
+│   ├── auth.py               ← Login/Register
+│   ├── dashboard.py          ← Dashboard
+│   ├── products.py           ← Products
+│   ├── orders.py             ← Orders
+│   ├── finance.py            ← Finance
+│   ├── settings.py           ← Settings
+│   ├── chatbot.py            ← Chatbot
+│   └── assortment.py         ← Assortment
+├── static/                   ← CSS, JS, Images
+├── templates/
+│   ├── auth/
+│   ├── chatbot/
+│   ├── dashboard/
+│   ├── errors/
+│   ├── finance/
+│   ├── orders/
+│   ├── products/
+│   ├── settings/
+│   ├── assortment/
+│   ├── base.html
+│   ├── base_auth.html
+│   └── chat.html
+├── models.py                 ← Database Models
+├── main.py                   ← Entry Point
+├── migrate.py                ← DB Migration
+├── add_test_data.py          ← Test Data
+└── step1.py
+
+************************************************************************************
+🛠️ Tech Stack
+বিষয়							Technology
+Language			Python 3.10
+Framework			Flask
+Database			SQLite
+ORM				SQLAlchemy			
+Security			Flask-WTF CSRF, Werkzeug Password Hash
+Template Engine			Jinja2
+Port				5000
+***********************************************************************************
+
+🗄️ Database
+বিষয়							Details
+Type				SQLite
+File				instance/imx_trading.db
+URI				sqlite:///imx_trading.db
+************************************************************************************
+
+Table
+✅ users
+✅ chat_settings
+   (models.py তে আরও আছে)
+***********************************************************************************
+👤 User Model
+users table:
+├── id              INTEGER  (Primary Key)
+├── username        STRING(80)  (Unique)
+├── email           STRING(120) (Unique)
+├── password_hash   STRING(256)
+├── phone           STRING(20)
+└── created_at      DATETIME
+************************************************************************************
+
+🔐 Authentication
+বিষয়							Details
+Method				Session-based
+Password			Werkzeug hash
+CSRF				Flask-WTF CSRFProtect
+Secret Key			imx-trading-secret-2024
+***********************************************************************************
+🌐 Routes / Blueprint
+
+Blueprint			URL Prefix			কী করে
+auth_bp				/auth				Login, Register
+dashboard_bp			/dashboard			Main Dashboard
+products_bp			/products			Product Management
+orders_bp			/orders				Order Management
+finance_bp			/finance			Finance/Income
+settings_bp			/settings			App Settings
+chatbot_bp			/chatbot			AI Chatbot
+assortment_bp			/assortment			Assortment/Growth
+*************************************************************************************
+🚀 Run করার Command
+# PyCharm-এ
+Shift + F10
+
+# অথবা Terminal-এ
+python main.py
+```
+
+**Access:**
+```
+http://127.0.0.1:5000
+```
+
+---
+
+## ⚙️ chat_settings Table
+```
+chat_settings:
+├── id                  INTEGER
+├── owner_id            INTEGER
+├── weekday_from        VARCHAR(10)
+├── weekday_to          VARCHAR(10)
+├── weekend_from        VARCHAR(10)
+├── weekend_to          VARCHAR(10)
+├── allow_offer         BOOLEAN
+├── enable_lisa         BOOLEAN
+├── lisa_priority       VARCHAR(50)
+├── assign_to_admin     BOOLEAN
+├── assign_by_capacity  BOOLEAN
+├── quick_replies       TEXT
+├── auto_reply_msg      TEXT
+├── auto_reply_enabled  BOOLEAN
+├── notif_sound         BOOLEAN
+├── notif_desktop       BOOLEAN
+└── updated_at          DATETIME
+

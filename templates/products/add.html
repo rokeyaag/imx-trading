@@ -1,0 +1,749 @@
+{% extends "base.html" %}
+{% block title %}Add Product - IMX Trading{% endblock %}
+{% block content %}
+<style>
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;color:#888;flex-wrap:wrap;}
+  .breadcrumb a{color:#888;text-decoration:none;}.breadcrumb a:hover{color:#f85606;}
+  .breadcrumb .sep{color:#ccc;}.breadcrumb .cur{color:#333;font-weight:700;}
+  .pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .pg-title{font-size:20px;font-weight:900;color:#1a1a1a;}
+  .btn-back{padding:8px 16px;background:white;color:#555;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+  .btn-back:hover{border-color:#f85606;color:#f85606;}
+
+  /* STEP TABS */
+  .step-tabs{display:flex;background:white;border-radius:12px 12px 0 0;border-bottom:2px solid #f0f0f0;padding:0 20px;overflow-x:auto;}
+  .step-tab{padding:14px 20px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:all 0.2s;}
+  .step-tab:hover{color:#555;}
+  .step-tab.active{color:#f85606;border-bottom-color:#f85606;}
+  .step-tab.done{color:#22c55e;}
+  .step-num{width:22px;height:22px;border-radius:50%;background:#f0f0f0;color:#aaa;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .step-tab.active .step-num{background:#f85606;color:white;}
+  .step-tab.done .step-num{background:#22c55e;color:white;}
+
+  .add-layout{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start;}
+  .step-panel{display:none;}.step-panel.active{display:block;}
+  .form-card{background:white;border-radius:0 0 12px 12px;padding:22px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:14px;}
+  .form-card.top-rounded{border-radius:12px;}
+  .sec-title{font-size:14px;font-weight:800;color:#1a1a1a;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:8px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:13px;font-weight:700;color:#333;margin-bottom:5px;}
+  .field .hint{font-size:11px;color:#aaa;margin-bottom:6px;line-height:1.5;}
+  .req{color:#f85606;}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#333;outline:none;font-family:'Nunito',sans-serif;transition:border 0.15s;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#f85606;}
+  .field textarea{min-height:100px;resize:vertical;}
+  .char-count{text-align:right;font-size:11px;color:#bbb;margin-top:3px;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  /* ===== DARAZ CATEGORY DROPDOWN ===== */
+  .cat-trigger{width:100%;padding:10px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;color:#aaa;cursor:pointer;background:white;display:flex;align-items:center;justify-content:space-between;transition:border 0.15s;font-family:'Nunito',sans-serif;}
+  .cat-trigger.has-val{color:#333;}
+  .cat-trigger:hover,.cat-trigger.open{border-color:#f85606;}
+  .cat-trigger .cat-chev{font-size:12px;color:#aaa;transition:transform 0.2s;}
+  .cat-trigger.open .cat-chev{transform:rotate(180deg);}
+
+  .cat-modal{display:none;position:absolute;z-index:500;background:white;border:1.5px solid #e0e0e0;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.12);width:calc(100% - 0px);max-width:960px;margin-top:4px;}
+  .cat-modal.open{display:block;}
+  .cat-modal-top{padding:12px 16px;border-bottom:1px solid #f0f0f0;}
+  .cat-search-wrap{position:relative;display:flex;align-items:center;}
+  .cat-search-wrap input{width:100%;padding:9px 12px 9px 36px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;outline:none;font-family:'Nunito',sans-serif;}
+  .cat-search-wrap input:focus{border-color:#f85606;}
+  .cat-search-ico{position:absolute;left:10px;color:#aaa;font-size:14px;}
+  .cat-recent{padding:8px 16px;font-size:12px;color:#555;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #f0f0f0;}
+  .cat-recent-lbl{font-weight:700;color:#888;}
+  .cat-recent-tag{color:#f85606;font-weight:700;cursor:pointer;text-decoration:none;}
+  .cat-recent-tag:hover{text-decoration:underline;}
+
+  .cat-cols{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #f0f0f0;}
+  .cat-col{border-right:1px solid #f0f0f0;max-height:280px;overflow-y:auto;}
+  .cat-col:last-child{border-right:none;}
+  .cat-col-filter{padding:6px 10px;border-bottom:1px solid #f0f0f0;position:relative;}
+  .cat-col-filter input{width:100%;padding:6px 10px 6px 28px;border:1px solid #e0e0e0;border-radius:6px;font-size:12px;outline:none;font-family:'Nunito',sans-serif;}
+  .cat-col-filter input:focus{border-color:#f85606;}
+  .cat-col-filter::before{content:'🔍';position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:11px;}
+  .cat-item{padding:10px 14px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all 0.12s;}
+  .cat-item:hover{background:#fff5f0;color:#f85606;}
+  .cat-item.selected{background:#fff5f0;color:#f85606;font-weight:700;}
+  .cat-item .ci-arr{font-size:11px;color:#ccc;}
+  .cat-item.selected .ci-arr{color:#f85606;}
+  .cat-empty{padding:20px;text-align:center;font-size:12px;color:#ccc;}
+
+  .cat-modal-bottom{padding:12px 16px;border-top:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;}
+  .cat-selection-txt{font-size:13px;color:#555;}
+  .cat-selection-txt b{color:#f85606;}
+  .cat-modal-btns{display:flex;gap:8px;}
+  .btn-cat-cancel{padding:8px 18px;background:white;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-cat-cancel:hover{border-color:#555;}
+  .btn-cat-confirm{padding:8px 18px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-cat-confirm:hover{background:#e04400;}
+  .btn-cat-confirm:disabled{background:#ddd;cursor:not-allowed;}
+  .cat-field-wrap{position:relative;}
+
+  /* IMAGE UPLOAD */
+  .img-upload-zone{border:2px dashed #e0e0e0;border-radius:10px;padding:30px;text-align:center;cursor:pointer;transition:all 0.15s;background:#fafafa;}
+  .img-upload-zone:hover{border-color:#f85606;background:#fff5f0;}
+  .img-upload-icon{font-size:32px;margin-bottom:8px;}
+  .img-upload-txt{font-size:13px;font-weight:700;color:#555;margin-bottom:4px;}
+  .img-upload-sub{font-size:11px;color:#aaa;}
+  .img-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;}
+  .img-thumb{width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover;border:1px solid #eee;}
+
+  /* ATTRS */
+  .attr-row{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f9f9f9;}
+  .attr-row:last-child{border-bottom:none;}
+  .attr-row input,.attr-row select{padding:9px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;outline:none;font-family:'Nunito',sans-serif;width:100%;}
+  .attr-row input:focus,.attr-row select:focus{border-color:#f85606;}
+  .attr-label{font-size:13px;font-weight:700;color:#555;}
+  .attr-hint{font-size:11px;color:#aaa;margin-top:2px;}
+
+  /* VARIANT */
+  .variant-table{width:100%;border-collapse:collapse;margin-top:8px;}
+  .variant-table th{padding:10px 12px;background:#f9f9f9;font-size:12px;font-weight:800;color:#555;text-align:left;border-bottom:1px solid #f0f0f0;}
+  .variant-table td{padding:8px 10px;border-bottom:1px solid #f5f5f5;}
+  .variant-table td input{width:100%;padding:7px 10px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:12px;outline:none;font-family:'Nunito',sans-serif;}
+  .variant-table td input:focus{border-color:#f85606;}
+  .btn-add-variant{margin-top:10px;padding:8px 16px;background:white;border:1.5px dashed #f85606;color:#f85606;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-add-variant:hover{background:#fff5f0;}
+
+  /* PRICING */
+  .price-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .input-prefix{position:relative;}
+  .input-prefix span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:#555;font-weight:700;}
+  .input-prefix input{padding-left:26px!important;}
+  .shipping-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
+  .ship-opt{border:1.5px solid #e0e0e0;border-radius:8px;padding:10px;cursor:pointer;text-align:center;transition:all 0.15s;}
+  .ship-opt:hover,.ship-opt.active{border-color:#f85606;background:#fff5f0;}
+  .ship-opt-name{font-size:12px;font-weight:800;color:#333;}
+  .ship-opt-price{font-size:11px;color:#aaa;margin-top:2px;}
+
+  /* TIPS */
+  .tips-card{background:white;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);position:sticky;top:16px;}
+  .tips-card h4{font-size:14px;font-weight:800;color:#f85606;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+  .tip-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;font-size:12px;color:#555;line-height:1.5;}
+
+  /* ACTIONS */
+  .form-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:16px 0;flex-wrap:wrap;}
+  .btn-draft{padding:10px 20px;background:white;color:#555;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-draft:hover{border-color:#555;}
+  .btn-next{padding:10px 24px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-next:hover{background:#e04400;}
+  .btn-prev{padding:10px 20px;background:white;color:#555;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-prev:hover{border-color:#f85606;color:#f85606;}
+  .btn-submit{padding:10px 24px;background:#f85606;color:white;border:none;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-submit:hover{background:#e04400;}
+
+  /* AI SEO */
+  .btn-ai-seo{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 12px;background:linear-gradient(135deg,#f85606,#ff8c00);color:white;border:none;border-radius:6px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;white-space:nowrap;}
+  .btn-ai-seo:hover{opacity:0.9;}
+  .btn-ai-seo:disabled{background:#ddd;cursor:not-allowed;}
+  .ai-seo-box{background:#fafafa;border:1.5px solid #f0e0ff;border-radius:10px;margin-top:10px;overflow:hidden;}
+  .ai-seo-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(135deg,#f3e8ff,#fce7f3);font-size:13px;font-weight:800;color:#7c3aed;}
+  .ai-seo-close{background:none;border:none;font-size:15px;color:#a78bfa;cursor:pointer;}
+  .ai-seo-close:hover{color:#7c3aed;}
+  .ai-loading{padding:20px;text-align:center;font-size:13px;color:#888;}
+  .ai-spin{display:inline-block;animation:spin 1s linear infinite;}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  .ai-section{padding:12px 14px;border-bottom:1px solid #f0f0f0;}
+  .ai-section:last-child{border-bottom:none;}
+  .ai-section-title{font-size:11px;font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+  .ai-suggestion-item{background:white;border:1.5px solid #e0e0e0;border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:13px;color:#333;cursor:pointer;transition:all 0.15s;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;line-height:1.4;}
+  .ai-suggestion-item:hover{border-color:#f85606;background:#fff5f0;}
+  .ai-use-btn{flex-shrink:0;padding:4px 10px;background:#f85606;color:white;border:none;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .ai-use-btn:hover{background:#e04400;}
+  .ai-kw-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+  .ai-kw{padding:4px 10px;background:#f3e8ff;color:#7c3aed;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #e9d5ff;}
+  .ai-kw:hover{background:#7c3aed;color:white;}
+  .ai-score{display:flex;align-items:center;gap:8px;font-size:13px;}
+  .ai-score-bar{flex:1;height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;}
+  .ai-score-fill{height:100%;border-radius:99px;transition:width 0.5s;}
+  .ai-score-fill.good{background:#22c55e;}
+  .ai-score-fill.ok{background:#f59e0b;}
+  .ai-score-fill.poor{background:#ef4444;}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .add-layout{grid-template-columns:1fr;}
+    .tips-card{position:static;}
+    .cat-cols{grid-template-columns:1fr 1fr;}
+    .cat-col:nth-child(3),.cat-col:nth-child(4){display:none;}
+  }
+  @media(max-width:600px){
+    .field-row,.price-row{grid-template-columns:1fr;}
+    .form-card{padding:14px;}
+    .pg-header{flex-direction:column;align-items:flex-start;}
+    .btn-back{width:100%;justify-content:center;}
+    .form-actions{flex-direction:column;}
+    .btn-submit,.btn-draft,.btn-next,.btn-prev{width:100%;justify-content:center;}
+    .step-tab{padding:10px 10px;font-size:11px;}
+    .cat-cols{grid-template-columns:1fr;}
+    .cat-col:not(:first-child){display:none;}
+    .shipping-options{grid-template-columns:1fr 1fr;}
+    .img-grid{grid-template-columns:repeat(3,1fr);}
+    .attr-row{grid-template-columns:1fr;}
+  }
+</style>
+
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard.index') }}">Homepage</a>
+  <span class="sep">›</span>
+  <a href="{{ url_for('products.list_products') }}">Manage Products</a>
+  <span class="sep">›</span>
+  <span class="cur">Add Product</span>
+</div>
+
+<div class="pg-header">
+  <div class="pg-title">Add Product</div>
+  <a href="{{ url_for('products.list_products') }}" class="btn-back">← Back to Products</a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('products.add_product') }}" enctype="multipart/form-data" id="addForm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="status" id="statusInp" value="active">
+  <input type="hidden" name="category" id="catInp" value="">
+
+  <div class="step-tabs">
+    <div class="step-tab active" id="tab1" onclick="goStep(1)"><span class="step-num">1</span>Basic Information</div>
+    <div class="step-tab" id="tab2" onclick="goStep(2)"><span class="step-num">2</span>Product Details</div>
+    <div class="step-tab" id="tab3" onclick="goStep(3)"><span class="step-num">3</span>Pricing & Stock</div>
+  </div>
+
+  <div class="add-layout">
+    <div class="left-col">
+
+      <!-- STEP 1 -->
+      <div class="step-panel active" id="panel1">
+        <div class="form-card">
+
+          <div class="field">
+            <label><span class="req">*</span> Product Name</label>
+            <div class="hint">Multiple language title will be showed when buyers change their APPs' default language setting. Setting it up can help improve product recall in Apps targeted at different languages.</div>
+            <div style="position:relative;">
+              <input type="text" name="name" id="prodName" placeholder="Ex. Nikon Coolpix A300 Digital Camera" maxlength="255" oninput="updateCount(this,'nc');triggerAiSeo(this.value)" required style="padding-right:100px;">
+              <button type="button" class="btn-ai-seo" id="btnAiSeo" onclick="runAiSeo()">✨ AI SEO</button>
+            </div>
+            <div class="char-count"><span id="nc">0</span>/255</div>
+          </div>
+
+          <!-- AI SEO BOX -->
+          <div class="ai-seo-box" id="aiSeoBox" style="display:none;">
+            <div class="ai-seo-header">
+              <span>✨ AI SEO Suggestions</span>
+              <button type="button" class="ai-seo-close" onclick="document.getElementById('aiSeoBox').style.display='none'">✕</button>
+            </div>
+            <div id="aiSeoContent"></div>
+          </div>
+
+          <!-- CATEGORY — Daraz modal style -->
+          <div class="field">
+            <label><span class="req">*</span> Category</label>
+            <div class="cat-field-wrap">
+              <div class="cat-trigger" id="catTrigger" onclick="toggleCatModal()">
+                <span id="catTriggerTxt">Please select category or search with keyword</span>
+                <span class="cat-chev">▾</span>
+              </div>
+              <div class="cat-modal" id="catModal">
+                <!-- SEARCH -->
+                <div class="cat-modal-top">
+                  <div class="cat-search-wrap">
+                    <span class="cat-search-ico">🔍</span>
+                    <input type="text" id="catSearchInp" placeholder="Search category" oninput="searchCat(this.value)">
+                  </div>
+                </div>
+                <!-- RECENTLY USED -->
+                <div class="cat-recent">
+                  <span class="cat-recent-lbl">Recently used:</span>
+                  <a class="cat-recent-tag" onclick="quickSelect('Electronics','Phones & Tablets','Smartphones')">Smartphones</a>
+                  <a class="cat-recent-tag" onclick="quickSelect('Fashion','Men\'s Clothing','T-Shirts')">T-Shirts</a>
+                  <a class="cat-recent-tag" onclick="quickSelect('Home & Living','Kitchen','Cookware')">Cookware</a>
+                </div>
+                <!-- 4 COLUMNS -->
+                <div class="cat-cols" id="catCols">
+                  <div class="cat-col">
+                    <div class="cat-col-filter"><input type="text" placeholder="Filter..." oninput="filterCol(this,1)"></div>
+                    <div id="col1"></div>
+                  </div>
+                  <div class="cat-col">
+                    <div class="cat-col-filter"><input type="text" placeholder="Filter..." oninput="filterCol(this,2)"></div>
+                    <div id="col2"><div class="cat-empty">Select main category</div></div>
+                  </div>
+                  <div class="cat-col">
+                    <div class="cat-col-filter"><input type="text" placeholder="Filter..." oninput="filterCol(this,3)"></div>
+                    <div id="col3"><div class="cat-empty">Select sub category</div></div>
+                  </div>
+                  <div class="cat-col">
+                    <div class="cat-col-filter"><input type="text" placeholder="Filter..." oninput="filterCol(this,4)"></div>
+                    <div id="col4"><div class="cat-empty">Select category</div></div>
+                  </div>
+                </div>
+                <!-- BOTTOM -->
+                <div class="cat-modal-bottom">
+                  <div class="cat-selection-txt">Current selection : <b id="catSelTxt">--</b></div>
+                  <div class="cat-modal-btns">
+                    <button type="button" class="btn-cat-cancel" onclick="cancelCat()">Cancel</button>
+                    <button type="button" class="btn-cat-confirm" id="btnCatConfirm" onclick="confirmCat()" disabled>Confirm</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Product Description</label>
+            <textarea name="description" placeholder="Describe your product features, specifications, and benefits..." maxlength="2000" oninput="updateCount(this,'dc')"></textarea>
+            <div class="char-count"><span id="dc">0</span>/2000</div>
+          </div>
+        </div>
+
+        <div class="form-card top-rounded">
+          <div class="sec-title">📸 Product Images</div>
+          <div class="img-upload-zone" onclick="document.getElementById('imgInp').click()">
+            <div class="img-upload-icon">📷</div>
+            <div class="img-upload-txt">Click to upload product images</div>
+            <div class="img-upload-sub">PNG, JPG up to 5MB each • Max 8 images</div>
+          </div>
+          <input type="file" id="imgInp" name="images" multiple accept="image/*" style="display:none" onchange="previewImages(this)">
+          <div id="imgPreview" class="img-grid"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-draft" onclick="submitDraft()">💾 Save as Draft</button>
+          <button type="button" class="btn-next" onclick="goStep(2)">Next: Product Details →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-panel" id="panel2">
+        <div class="form-card">
+          <div class="sec-title">📋 Product Details</div>
+          <div class="attr-row"><div><div class="attr-label">Brand</div></div><input type="text" name="brand" placeholder="Ex. Samsung, Apple, Generic..."></div>
+          <div class="attr-row"><div><div class="attr-label">Model</div></div><input type="text" name="model" placeholder="Ex. Galaxy S24, iPhone 15..."></div>
+          <div class="attr-row"><div><div class="attr-label">Condition</div></div><select name="condition"><option value="new">New</option><option value="used">Used</option><option value="refurbished">Refurbished</option></select></div>
+          <div class="attr-row"><div><div class="attr-label">Material</div></div><input type="text" name="material" placeholder="Ex. Cotton, Plastic, Metal..."></div>
+          <div class="attr-row"><div><div class="attr-label">Color</div></div><input type="text" name="color" placeholder="Ex. Black, White, Red..."></div>
+          <div class="attr-row"><div><div class="attr-label">Size</div></div><input type="text" name="size" placeholder="Ex. S, M, L, XL or 10×20cm..."></div>
+          <div class="attr-row"><div><div class="attr-label">Warranty</div></div><select name="warranty"><option value="">No Warranty</option><option>1 Month</option><option>3 Months</option><option>6 Months</option><option>1 Year</option><option>2 Years</option></select></div>
+          <div class="attr-row"><div><div class="attr-label">In The Box</div><div class="attr-hint">What's included</div></div><input type="text" name="inbox" placeholder="Ex. 1x Device, 1x Charger, 1x Manual..."></div>
+        </div>
+        <div class="form-card top-rounded">
+          <div class="sec-title">🎨 Product Variants <span style="font-size:11px;color:#aaa;font-weight:600;">(Optional)</span></div>
+          <table class="variant-table">
+            <thead><tr><th>Variant Name</th><th>Option 1</th><th>Option 2</th><th>Option 3</th></tr></thead>
+            <tbody id="variantBody">
+              <tr><td><input type="text" name="var_name[]" placeholder="Ex. Color"></td><td><input type="text" name="var_opt1[]" placeholder="Red"></td><td><input type="text" name="var_opt2[]" placeholder="Blue"></td><td><input type="text" name="var_opt3[]" placeholder="Green"></td></tr>
+            </tbody>
+          </table>
+          <button type="button" class="btn-add-variant" onclick="addVariantRow()">＋ Add Variant</button>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-prev" onclick="goStep(1)">← Back</button>
+          <button type="button" class="btn-draft" onclick="submitDraft()">💾 Save as Draft</button>
+          <button type="button" class="btn-next" onclick="goStep(3)">Next: Pricing & Stock →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-panel" id="panel3">
+        <div class="form-card">
+          <div class="sec-title">💰 Pricing</div>
+          <div class="price-row">
+            <div class="field"><label><span class="req">*</span> Price (BDT ৳)</label><div class="input-prefix"><span>৳</span><input type="number" name="price" placeholder="0.00" min="0" step="0.01" required></div></div>
+            <div class="field"><label>Special Price (Optional)</label><div class="input-prefix"><span>৳</span><input type="number" name="special_price" placeholder="0.00" min="0" step="0.01"></div></div>
+          </div>
+          <div class="price-row">
+            <div class="field"><label>Stock Quantity</label><input type="number" name="stock" placeholder="0" min="0" value="0"></div>
+            <div class="field"><label>SKU (Optional)</label><input type="text" name="sku" placeholder="Ex. SKU-001"></div>
+          </div>
+          <div class="price-row">
+            <div class="field"><label>Weight (kg)</label><input type="number" name="weight" placeholder="0.0" min="0" step="0.01"></div>
+            <div class="field"><label>Package Dimensions (cm)</label><input type="text" name="dimensions" placeholder="L × W × H"></div>
+          </div>
+        </div>
+        <div class="form-card top-rounded">
+          <div class="sec-title">🚚 Shipping Options</div>
+          <div class="shipping-options">
+            <div class="ship-opt active" onclick="toggleShip(this)"><div class="ship-opt-name">Standard</div><div class="ship-opt-price">3-7 days</div></div>
+            <div class="ship-opt" onclick="toggleShip(this)"><div class="ship-opt-name">Express</div><div class="ship-opt-price">1-3 days</div></div>
+            <div class="ship-opt" onclick="toggleShip(this)"><div class="ship-opt-name">Free Shipping</div><div class="ship-opt-price">Seller pays</div></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-prev" onclick="goStep(2)">← Back</button>
+          <button type="button" class="btn-draft" onclick="submitDraft()">💾 Save as Draft</button>
+          <button type="submit" class="btn-submit">▶ Submit Product</button>
+        </div>
+      </div>
+
+    </div><!-- end left-col -->
+
+    <!-- TIPS -->
+    <div>
+      <div class="tips-card">
+        <h4>💡 Tips</h4>
+        <div id="tipContent">
+          <div class="tip-item">📸 Upload clear product images to attract more buyers.</div>
+          <div class="tip-item">✏ Fill in a clear product name that buyers will search for.</div>
+          <div class="tip-item">📦 Select the correct category to publish your product.</div>
+          <div class="tip-item">💰 Set a competitive price to increase sales.</div>
+          <div class="tip-item">📊 Add accurate stock quantity to avoid cancellations.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+// ===== CATEGORY DATA (index-based to avoid quote issues) =====
+var CAT = [
+  {n:'Kids & Baby Fashion',s:[
+    {n:'Baby Clothing',s:['Bodysuits','Rompers','Baby Sets','Baby Accessories']},
+    {n:"Kids' Clothing",s:["Boys' Tops","Girls' Tops","Boys' Bottoms","Girls' Dresses"]},
+    {n:"Kids' Footwear",s:['Baby Shoes','Sneakers','Sandals']}]},
+  {n:'Mobiles & Tablets',s:[
+    {n:'Mobiles',s:['Android Phones','iPhones','Feature Phones']},
+    {n:'Tablets',s:['Android Tablets','iPads','E-Readers']},
+    {n:'Accessories',s:['Cases','Chargers','Screen Protectors','Cables','Power Banks']}]},
+  {n:'Computers & Laptops',s:[
+    {n:'Laptops',s:['Windows Laptops','MacBooks','Gaming Laptops','Chromebooks']},
+    {n:'Desktops',s:['All-in-One','Gaming PCs','Mini PCs']},
+    {n:'Components',s:['RAM','Storage','Processors','Graphics Cards']},
+    {n:'Peripherals',s:['Keyboards','Mouse','Monitors','Webcams','Printers']}]},
+  {n:'TV, Audio & Gaming',s:[
+    {n:'Televisions',s:['Smart TVs','OLED TVs','LED TVs','Android TVs']},
+    {n:'Audio',s:['Speakers','Headphones','Earphones','Soundbars','Microphones']},
+    {n:'Gaming',s:['Consoles','Games','Controllers','Gaming Chairs','Headsets']},
+    {n:'Wearables',s:['Smartwatches','Fitness Bands','Smart Glasses']}]},
+  {n:'Cameras',s:[
+    {n:'Digital Cameras',s:['DSLRs','Mirrorless','Point & Shoot']},
+    {n:'Action Cameras',s:['GoPro','Insta360','DJI Action']},
+    {n:'Camera Accessories',s:['Lenses','Tripods','Camera Bags','Memory Cards','Filters']}]},
+  {n:'Home Appliances',s:[
+    {n:'Kitchen Appliances',s:['Microwaves','Blenders','Rice Cookers','Air Fryers','Toasters']},
+    {n:'Cooling & Heating',s:['Air Conditioners','Fans','Heaters','Air Purifiers']},
+    {n:'Laundry',s:['Washing Machines','Dryers','Irons','Steamers']},
+    {n:'Cleaning',s:['Vacuum Cleaners','Mops','Brooms','Robot Cleaners']}]},
+  {n:'Health & Beauty',s:[
+    {n:'Skincare',s:['Face Wash','Moisturizer','Sunscreen','Serums','Face Masks','Toners']},
+    {n:'Makeup',s:['Lipstick','Foundation','Mascara','Eyeshadow','Blush','Concealer']},
+    {n:'Haircare',s:['Shampoo','Conditioner','Hair Oil','Hair Color','Styling Products']},
+    {n:"Men's Care",s:['Razors & Blades','Shavers','Shaving Brushes','Shaving Cream','Trimmers']},
+    {n:'Personal Care',s:['Body Wash','Deodorant','Oral Care','Feminine Care','Baby Care']},
+    {n:'Food Supplements',s:['Vitamins','Protein','Weight Loss','Immunity Boosters']}]},
+  {n:'Fashion',s:[
+    {n:"Men's Clothing",s:['T-Shirts','Shirts','Pants','Jeans','Suits','Polo','Underwear']},
+    {n:"Women's Clothing",s:['Dresses','Tops','Skirts','Sarees','Salwar Kameez','Blouses','Leggings']},
+    {n:'Footwear',s:["Men's Shoes","Women's Shoes",'Sandals','Sports Shoes','Boots','Slippers']},
+    {n:'Bags',s:['Backpacks','Handbags','Wallets','Clutches','Travel Bags','Tote Bags']},
+    {n:'Accessories',s:['Watches','Sunglasses','Belts','Hats','Scarves','Jewelry','Ties']}]},
+  {n:'Bags & Travel',s:[
+    {n:'Luggage',s:['Hard Shell','Soft Shell','Cabin Bags','Travel Sets']},
+    {n:'Backpacks',s:['Laptop Bags','School Bags','Hiking Packs','Daypacks']},
+    {n:'Handbags',s:['Tote Bags','Shoulder Bags','Clutch Bags','Sling Bags']}]},
+  {n:'Home & Living',s:[
+    {n:'Furniture',s:['Sofas','Beds','Tables','Chairs','Wardrobes','Shelves']},
+    {n:'Kitchen & Dining',s:['Cookware','Cutlery','Storage','Dinnerware','Glassware']},
+    {n:'Bedding',s:['Bed Sheets','Pillows','Blankets','Mattresses','Duvet']},
+    {n:'Bath',s:['Towels','Bath Mats','Shower Curtains','Bathroom Accessories']},
+    {n:'Decor',s:['Curtains','Lighting','Wall Art','Clocks','Vases','Candles']}]},
+  {n:'Sports & Outdoors',s:[
+    {n:'Exercise & Fitness',s:['Dumbbells','Yoga Mats','Resistance Bands','Treadmills','Cycles']},
+    {n:'Outdoor Recreation',s:['Camping Gear','Hiking','Fishing','Climbing']},
+    {n:'Team Sports',s:['Football','Cricket','Badminton','Basketball','Tennis','Volleyball']},
+    {n:'Sports Clothing',s:['Jersey','Shorts','Sports Shoes','Socks','Jackets','Caps']}]},
+  {n:'Toys, Kids & Babies',s:[
+    {n:'Baby Toys',s:['Rattles','Soft Toys','Activity Mats','Mobiles']},
+    {n:'Kids Toys',s:['Action Figures','Dolls','Building Blocks','Puzzles','RC Cars','Drones']},
+    {n:'Board Games',s:['Chess','Ludo','Card Games','Strategy Games','Monopoly']},
+    {n:'Educational',s:['Science Kits','Art Supplies','Musical Toys','Learning Tablets']}]},
+  {n:'Food & Beverages',s:[
+    {n:'Snacks',s:['Chips','Cookies','Chocolates','Nuts','Dried Fruits','Candy']},
+    {n:'Beverages',s:['Tea','Coffee','Juices','Energy Drinks','Water','Soft Drinks']},
+    {n:'Pantry',s:['Rice','Flour','Oil','Spices','Condiments','Pasta','Noodles']},
+    {n:'Dairy & Eggs',s:['Milk','Cheese','Yogurt','Butter','Eggs']}]},
+  {n:'Books & Stationery',s:[
+    {n:'Books',s:['Academic','Fiction','Non-Fiction','Religious','Children\'s Books']},
+    {n:'Stationery',s:['Pens','Notebooks','Art Supplies','Office Supplies','Calculators']},
+    {n:'Music & Video',s:['CDs','DVDs','Vinyl Records','Musical Instruments']}]},
+  {n:'Automotive',s:[
+    {n:'Car Accessories',s:['Seat Covers','Car Mats','Phone Holders','Dash Cams','Car Chargers']},
+    {n:'Bike Accessories',s:['Helmets','Gloves','Bike Covers','Locks','Lights']},
+    {n:'Tools',s:['Jump Starters','Air Pumps','Tool Kits','Car Polish','Cleaning Kits']}]},
+];
+
+var selI1=-1, selI2=-1, selI3=-1, tempSel='';
+
+function buildCol1(items){
+  var src=items||CAT;
+  var html='';
+  src.forEach(function(item,i){
+    var idx=items?item._origIdx:i;
+    html+='<div class="cat-item" data-idx="'+idx+'" onclick="clickL1(this,'+idx+')">'+item.n+'<span class="ci-arr">›</span></div>';
+  });
+  document.getElementById('col1').innerHTML=html||'<div class="cat-empty">No results</div>';
+}
+
+function clickL1(el,idx){
+  selI1=idx; selI2=-1; selI3=-1;
+  tempSel=CAT[idx].n;
+  document.querySelectorAll('#col1 .cat-item').forEach(function(i){i.classList.remove('selected');});
+  el.classList.add('selected');
+  var subs=CAT[idx].s||[];
+  var html='';
+  subs.forEach(function(sub,i){
+    html+='<div class="cat-item" data-idx="'+i+'" onclick="clickL2(this,'+i+')">'+sub.n+'<span class="ci-arr">›</span></div>';
+  });
+  document.getElementById('col2').innerHTML=html||'<div class="cat-empty">No subcategories</div>';
+  document.getElementById('col3').innerHTML='<div class="cat-empty">Select sub category</div>';
+  document.getElementById('col4').innerHTML='<div class="cat-empty">Select category</div>';
+  updateSelTxt();
+}
+
+function clickL2(el,idx){
+  selI2=idx; selI3=-1;
+  var sub=CAT[selI1].s[idx];
+  tempSel=CAT[selI1].n+' › '+sub.n;
+  document.querySelectorAll('#col2 .cat-item').forEach(function(i){i.classList.remove('selected');});
+  el.classList.add('selected');
+  var items=sub.s||[];
+  var html='';
+  items.forEach(function(item,i){
+    var name=typeof item==='string'?item:item.n;
+    var hasChild=typeof item==='object'&&item.s;
+    html+='<div class="cat-item" data-idx="'+i+'" onclick="clickL3(this,'+i+')">'+name+(hasChild?'<span class="ci-arr">›</span>':'')+'</div>';
+  });
+  document.getElementById('col3').innerHTML=html||'<div class="cat-empty">No items</div>';
+  document.getElementById('col4').innerHTML='<div class="cat-empty">Select category</div>';
+  updateSelTxt();
+}
+
+function clickL3(el,idx){
+  selI3=idx;
+  var item=CAT[selI1].s[selI2].s[idx];
+  var name=typeof item==='string'?item:item.n;
+  tempSel=CAT[selI1].n+' › '+CAT[selI1].s[selI2].n+' › '+name;
+  document.querySelectorAll('#col3 .cat-item').forEach(function(i){i.classList.remove('selected');});
+  el.classList.add('selected');
+  if(typeof item==='object'&&item.s){
+    var html='';
+    item.s.forEach(function(leaf,i){
+      html+='<div class="cat-item" data-idx="'+i+'" onclick="clickL4(this,'+idx+','+i+')">'+leaf+'</div>';
+    });
+    document.getElementById('col4').innerHTML=html;
+  } else {
+    document.getElementById('col4').innerHTML='<div class="cat-empty">—</div>';
+  }
+  updateSelTxt();
+}
+
+function clickL4(el,l3idx,idx){
+  var leaf=CAT[selI1].s[selI2].s[l3idx].s[idx];
+  tempSel=CAT[selI1].n+' › '+CAT[selI1].s[selI2].n+' › '+CAT[selI1].s[selI2].s[l3idx].n+' › '+leaf;
+  document.querySelectorAll('#col4 .cat-item').forEach(function(i){i.classList.remove('selected');});
+  el.classList.add('selected');
+  updateSelTxt();
+}
+
+function updateSelTxt(){
+  document.getElementById('catSelTxt').textContent=tempSel||'--';
+  document.getElementById('btnCatConfirm').disabled=!tempSel;
+}
+
+function toggleCatModal(){
+  var m=document.getElementById('catModal');
+  var t=document.getElementById('catTrigger');
+  var isOpen=m.classList.contains('open');
+  if(!isOpen){m.classList.add('open');t.classList.add('open');buildCol1();}
+  else{m.classList.remove('open');t.classList.remove('open');}
+}
+
+function cancelCat(){
+  document.getElementById('catModal').classList.remove('open');
+  document.getElementById('catTrigger').classList.remove('open');
+}
+
+function confirmCat(){
+  if(!tempSel) return;
+  var parts=tempSel.split(' › ');
+  document.getElementById('catInp').value=parts[parts.length-1];
+  document.getElementById('catTriggerTxt').textContent=tempSel;
+  document.getElementById('catTrigger').classList.add('has-val');
+  cancelCat();
+}
+
+function quickSelect(l1name,l2name,l3name){
+  var i1=CAT.findIndex(function(c){return c.n===l1name;});
+  if(i1<0) return;
+  toggleCatModal();
+  setTimeout(function(){
+    document.querySelector('#col1 [data-idx="'+i1+'"]').click();
+    var i2=CAT[i1].s.findIndex(function(c){return c.n===l2name;});
+    if(i2<0) return;
+    setTimeout(function(){
+      document.querySelector('#col2 [data-idx="'+i2+'"]').click();
+      if(l3name){
+        var i3=CAT[i1].s[i2].s.findIndex(function(c){return (typeof c==='string'?c:c.n)===l3name;});
+        if(i3>=0) setTimeout(function(){document.querySelector('#col3 [data-idx="'+i3+'"]').click();},60);
+      }
+    },60);
+  },60);
+}
+
+function searchCat(q){
+  if(!q){buildCol1();document.getElementById('col2').innerHTML='<div class="cat-empty">Select main category</div>';document.getElementById('col3').innerHTML='<div class="cat-empty">Select sub category</div>';document.getElementById('col4').innerHTML='<div class="cat-empty">Select category</div>';return;}
+  q=q.toLowerCase();
+  var res=[];
+  CAT.forEach(function(l1,i1){
+    (l1.s||[]).forEach(function(l2,i2){
+      (l2.s||[]).forEach(function(l3,i3){
+        var name=typeof l3==='string'?l3:l3.n;
+        if((l1.n+' '+l2.n+' '+name).toLowerCase().includes(q)){
+          res.push({label:l1.n+' › '+l2.n+' › '+name,i1:i1,i2:i2,i3:i3});
+        }
+      });
+      if(l2.n.toLowerCase().includes(q)) res.push({label:l1.n+' › '+l2.n,i1:i1,i2:i2,i3:-1});
+    });
+    if(l1.n.toLowerCase().includes(q)) res.push({label:l1.n,i1:i1,i2:-1,i3:-1});
+  });
+  var html=res.slice(0,15).map(function(r){
+    return '<div class="cat-item" onclick="applySearch('+r.i1+','+r.i2+','+r.i3+',\''+r.label.replace(/'/g,"\\'")+'\'">'+r.label+'</div>';
+  }).join('');
+  document.getElementById('col1').innerHTML=html||'<div class="cat-empty">No results found</div>';
+  ['col2','col3','col4'].forEach(function(id){document.getElementById(id).innerHTML='';});
+}
+
+function applySearch(i1,i2,i3,label){
+  selI1=i1; selI2=i2; selI3=i3; tempSel=label;
+  updateSelTxt();
+  document.getElementById('catSearchInp').value='';
+  buildCol1();
+  setTimeout(function(){
+    if(i1>=0) document.querySelector('#col1 [data-idx="'+i1+'"]') && document.querySelector('#col1 [data-idx="'+i1+'"]').click();
+    if(i2>=0) setTimeout(function(){document.querySelector('#col2 [data-idx="'+i2+'"]') && document.querySelector('#col2 [data-idx="'+i2+'"]').click();
+      if(i3>=0) setTimeout(function(){document.querySelector('#col3 [data-idx="'+i3+'"]') && document.querySelector('#col3 [data-idx="'+i3+'"]').click();},60);
+    },60);
+  },60);
+}
+
+function filterCol(inp,col){
+  var q=inp.value.toLowerCase();
+  document.querySelectorAll('#col'+col+' .cat-item').forEach(function(item){
+    item.style.display=item.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+document.addEventListener('click',function(e){
+  var modal=document.getElementById('catModal');
+  var trigger=document.getElementById('catTrigger');
+  if(modal&&modal.classList.contains('open')&&!modal.contains(e.target)&&!trigger.contains(e.target)){cancelCat();}
+});
+
+// STEPS
+var tips={
+  1:['📸 Upload clear product images to attract more buyers.','✏ Fill in a clear product name buyers will search for.','📦 Select the correct category to publish your product.','📝 Write a detailed description to improve search ranking.'],
+  2:['🏷 Add brand and model for better search visibility.','🎨 Add variants like colors and sizes to increase sales.','📋 Fill in all product details for better content score.'],
+  3:['💰 Set a competitive price to increase sales.','🎯 Special price attracts more buyers.','📊 Keep stock updated to avoid order cancellations.','🚚 Choose the right shipping method for faster delivery.']
+};
+function goStep(n){
+  for(var i=1;i<=3;i++){
+    document.getElementById('panel'+i).classList.remove('active');
+    document.getElementById('tab'+i).classList.remove('active','done');
+    if(i<n) document.getElementById('tab'+i).classList.add('done');
+  }
+  document.getElementById('panel'+n).classList.add('active');
+  document.getElementById('tab'+n).classList.add('active');
+  document.getElementById('tipContent').innerHTML=tips[n].map(function(x){return '<div class="tip-item">'+x+'</div>';}).join('');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateCount(el,id){document.getElementById(id).textContent=el.value.length;}
+function submitDraft(){document.getElementById('statusInp').value='draft';document.getElementById('addForm').submit();}
+function toggleShip(el){el.classList.toggle('active');}
+function addVariantRow(){
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td><input type="text" name="var_name[]" placeholder="Ex. Size"></td><td><input type="text" name="var_opt1[]" placeholder="S"></td><td><input type="text" name="var_opt2[]" placeholder="M"></td><td><input type="text" name="var_opt3[]" placeholder="L"></td>';
+  document.getElementById('variantBody').appendChild(tr);
+}
+function previewImages(inp){
+  var p=document.getElementById('imgPreview');p.innerHTML='';
+  Array.from(inp.files).slice(0,8).forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(e){var img=document.createElement('img');img.src=e.target.result;img.className='img-thumb';p.appendChild(img);};
+    r.readAsDataURL(f);
+  });
+}
+
+// ===== AI SEO =====
+var seoDebounceTimer=null;
+function triggerAiSeo(val){
+  clearTimeout(seoDebounceTimer);
+  if(val.trim().length<5) return;
+  seoDebounceTimer=setTimeout(function(){runAiSeo();},1800);
+}
+async function runAiSeo(){
+  var name=document.getElementById('prodName').value.trim();
+  if(!name){alert('Product name লিখো আগে!');return;}
+  var box=document.getElementById('aiSeoBox');
+  var content=document.getElementById('aiSeoContent');
+  var btn=document.getElementById('btnAiSeo');
+  box.style.display='block';
+  btn.disabled=true; btn.textContent='⏳...';
+  content.innerHTML='<div class="ai-loading"><span class="ai-spin">✨</span> AI analyzing your product...</div>';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  try{
+    var resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:'You are an e-commerce SEO expert for a marketplace like Daraz/Shopee in Bangladesh/South Asia.\n\nProduct name entered by seller: "'+name+'"\n\nReturn ONLY valid JSON (no markdown, no explanation):\n{\n  "score": <number 0-100 SEO quality of original title>,\n  "titles": [3 SEO-optimized product title strings under 255 chars each],\n  "keywords": [8 relevant search keyword strings],\n  "descriptions": [2 SEO-friendly product description strings 100-150 words each]\n}'}]
+      })
+    });
+    var data=await resp.json();
+    var text=data.content[0].text.replace(/```json|```/g,'').trim();
+    var ai=JSON.parse(text);
+    var scoreColor=ai.score>=70?'good':ai.score>=40?'ok':'poor';
+    var html='<div class="ai-section"><div class="ai-section-title">📊 SEO Score — Original Title</div><div class="ai-score"><span style="font-weight:800;color:#333;">'+ai.score+'/100</span><div class="ai-score-bar"><div class="ai-score-fill '+scoreColor+'" style="width:'+ai.score+'%"></div></div><span style="font-size:12px;color:#888;">'+(ai.score>=70?'Good 👍':ai.score>=40?'Needs work ⚠️':'Poor ❌')+'</span></div></div>';
+    html+='<div class="ai-section"><div class="ai-section-title">✏️ Optimized Titles</div>';
+    ai.titles.forEach(function(t,i){html+='<div class="ai-suggestion-item"><span>'+t+'</span><button type="button" class="ai-use-btn" onclick="applyTitle(this,'+i+')">Use</button></div>';});
+    html+='</div>';
+    html+='<div class="ai-section"><div class="ai-section-title">🔑 Keywords</div><div class="ai-kw-wrap">';
+    ai.keywords.forEach(function(k,i){html+='<span class="ai-kw" onclick="appendKeyword('+i+')">+ '+k+'</span>';});
+    html+='</div></div>';
+    html+='<div class="ai-section"><div class="ai-section-title">📝 Description Suggestions</div>';
+    ai.descriptions.forEach(function(d,i){html+='<div class="ai-suggestion-item"><span style="font-size:12px;line-height:1.6;">'+d+'</span><button type="button" class="ai-use-btn" onclick="applyDesc(this,'+i+')">Use</button></div>';});
+    html+='</div>';
+    content.innerHTML=html;
+    // store data for apply functions
+    window._aiData=ai;
+  }catch(err){
+    content.innerHTML='<div class="ai-loading" style="color:#ef4444;">❌ Error: '+err.message+'</div>';
+  }
+  btn.disabled=false; btn.textContent='✨ AI SEO';
+}
+function applyTitle(btn,idx){
+  var t=window._aiData.titles[idx];
+  document.getElementById('prodName').value=t;
+  updateCount(document.getElementById('prodName'),'nc');
+  btn.textContent='✓'; btn.style.background='#22c55e';
+  setTimeout(function(){btn.textContent='Use';btn.style.background='';},2000);
+}
+function appendKeyword(idx){
+  var k=window._aiData.keywords[idx];
+  var inp=document.getElementById('prodName');
+  if(!inp.value.includes(k)) inp.value=(inp.value.trim()+' '+k).trim();
+  updateCount(inp,'nc');
+}
+function applyDesc(btn,idx){
+  var d=window._aiData.descriptions[idx];
+  var ta=document.querySelector('textarea[name="description"]');
+  if(ta){ta.value=d;updateCount(ta,'dc');}
+  btn.textContent='✓'; btn.style.background='#22c55e';
+  setTimeout(function(){btn.textContent='Use';btn.style.background='';},2000);
+}
+</script>
+{% endblock %}
